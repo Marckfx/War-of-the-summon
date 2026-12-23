@@ -91,11 +91,15 @@ public class main extends ApplicationAdapter {
         if (username != null && password != null && !singup) {
             //singin();
         }
+        gamestart = true;
+        singup = true;
+
         if (singup) {
             if (gamestart && !player1win && !player2win) {
                 /*if (newturn) {
                     getsend();
                 }*/
+                player=playerturn;  
                 if (player == playerturn) {
                     clickhandler();
                     if (build) {
@@ -713,16 +717,4 @@ public class main extends ApplicationAdapter {
             }
         }
     }
-
-
-
-
-
-    
-
 }
-
-
-
-
-
