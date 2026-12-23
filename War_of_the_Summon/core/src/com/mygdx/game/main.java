@@ -10,6 +10,8 @@ import com.badlogic.gdx.graphics.Texture;
 import com.badlogic.gdx.graphics.g2d.BitmapFont;
 import com.badlogic.gdx.graphics.g2d.SpriteBatch;
 import com.badlogic.gdx.utils.ScreenUtils;
+
+
 import java.io.*;
 import java.net.*;
 import java.util.ArrayList;
@@ -87,13 +89,13 @@ public class main extends ApplicationAdapter {
         ScreenUtils.clear(0, 0, 0, 1);
         batch.begin();
         if (username != null && password != null && !singup) {
-            singin();
+            //singin();
         }
         if (singup) {
             if (gamestart && !player1win && !player2win) {
-                if (newturn) {
+                /*if (newturn) {
                     getsend();
-                }
+                }*/
                 if (player == playerturn) {
                     clickhandler();
                     if (build) {
@@ -133,6 +135,8 @@ public class main extends ApplicationAdapter {
                 }
             }
         } else {
+         
+            
             if (!textshown&&username==null){
                 figurstats.draw(batch, "bitte gib dein Usernamen ein und bestätige mit Enter", 350, 750);
                 String input= keyboard.buttonpress();
@@ -606,7 +610,6 @@ public class main extends ApplicationAdapter {
             turnbuild += 1;
             turnend = false;
             resetclick();
-            send();
         }
         if (turnbuild == 10) {
             build = false;
@@ -626,7 +629,7 @@ public class main extends ApplicationAdapter {
             for (Figures figure : figures) {
                 figure.setMoved(false);
             }
-            send();
+
             resetclick();
         }
 
@@ -659,17 +662,7 @@ public class main extends ApplicationAdapter {
         }
     }
 
-    /**
-     * Sendet einen String mit allen Figuren an den server
-     */
-    public void send() {
-        sendstring = "";
-        for (Figures sendfigures : figures) {
-            sendstring += sendfigures.getName() + "#" + sendfigures.getPlayer() + "#" + sendfigures.getLive() + "#" + sendfigures.getX() + "#" + sendfigures.getY() + "/";
-        }
-        Thread t1 = new Thread(new Client(socket));
-        t1.start();
-    }
+   
 
     /**
      * Wird aufgerufen um zu prüfen ob eine Burg zerstört wurde und somit das Spiel beendet wird
@@ -706,179 +699,26 @@ public class main extends ApplicationAdapter {
                 batch.draw(win, 550, 400);
                 sendstring = "win2";
                 if (!sendpoints && player == 2) {
-                    points();
+                   
                     sendpoints = true;
                 }
-                Thread t1 = new Thread(new Client(socket));
-                t1.start();
             } else if (player1win) {
                 win = new Texture("Player2win.png");
                 batch.draw(win, 550, 400);
                 sendstring = "win1";
                 if (!sendpoints && player == 1) {
-                    points();
+                    
                     sendpoints = true;
                 }
-                Thread t1 = new Thread(new Client(socket));
-                t1.start();
             }
         }
     }
 
 
-    public void points() {
-        try {
-            URL url = new URL("http://185.194.217.213:8080/api/ranking/wonGame?key="+key+"&id=" + ID);
-            HttpURLConnection connection = (HttpURLConnection) url.openConnection();
-            connection.setRequestMethod("POST");
-            connection.setRequestProperty("Content-Type", "application/json");
-            connection.setConnectTimeout(6666);
-            connection.setReadTimeout(6666);
-            int result = connection.getResponseCode();
-
-            BufferedReader input = new BufferedReader(new InputStreamReader(connection.getInputStream()));
-            String ausgabe;
-            StringBuffer ausgabeP = new StringBuffer();
-            while ((ausgabe = input.readLine()) != null) {
-                ausgabeP.append(ausgabe);
-            }
-            input.close();
-            connection.disconnect();
-
-        } catch (IOException e) {
-        }
-    }
-
-    public void singin() {
-        try {
-            URL url = new URL("http://185.194.217.213:8080/api/user/login?key="+key+"&username=" + username + "&password=" + password);
-            HttpURLConnection connection = (HttpURLConnection) url.openConnection();
-            connection.setRequestMethod("GET");
-            connection.setRequestProperty("Content-Type", "application/json");
-            connection.setConnectTimeout(6666);
-            connection.setReadTimeout(6666);
-            int result = connection.getResponseCode();
-
-            BufferedReader input = new BufferedReader(new InputStreamReader(connection.getInputStream()));
-            String ausgabe;
-            StringBuffer ausgabeP = new StringBuffer();
-            while ((ausgabe = input.readLine()) != null) {
-                ausgabeP.append(ausgabe);
-            }
-            input.close();
-            connection.disconnect();
-            System.out.println(ausgabeP);
-            if (ausgabeP.length() > 5) {
-                String ausgabe2 = String.valueOf(ausgabeP);
-                String[] ausgabe3 = ausgabe2.split("\"");
-                String ausgabe4 = ausgabe3[2].replace(":", "");
-                ausgabe4 = ausgabe4.replace(",", "");
-                System.out.println(ausgabe4);
-                ID = Integer.parseInt(ausgabe4);
-                singup = true;
-
-            } else {
-                password = null;
-                username = null;
-                textshown = false;
-                keyboard.setX("");
-            }
-        } catch (IOException e) {
-
-        }
-    }
-
-    public void connection() {
-        try {
-            socket = new Socket("185.194.217.213", 25565);
-            Thread t2 = new Thread(new Listener(socket));
-            t2.start();
-        } catch (IOException e) {
-            e.printStackTrace();
-        }
-    }
 
 
-    class Client extends Thread {
 
-        PrintWriter writer;
-
-        public Client(Socket socket) {
-            try {
-                writer = new PrintWriter(socket.getOutputStream(), true);
-            } catch (IOException e) {
-                e.printStackTrace();
-            }
-        }
-
-        public void run() {
-            try {
-                writer.println(sendstring);
-                writer.flush();
-                join();
-            } catch (Exception e) {
-                e.printStackTrace();
-            }
-        }
-    }
-
-    class Listener extends Thread {
-        BufferedReader reader;
-
-        public Listener(Socket socket) {
-            try {
-                reader = new BufferedReader(new InputStreamReader(socket.getInputStream()));
-            } catch (IOException e) {
-                e.printStackTrace();
-            }
-        }
-
-        public void run() {
-            String line;
-            while (true) {
-                try {
-                    line = reader.readLine();
-                    if ((line == null) || line.equalsIgnoreCase("QUIT")) {
-                        System.out.println("[SOCKET] Socket disconnected");
-                        System.exit(0);
-                    } else {
-                        System.out.println(line + "\n\r");
-                        if (line.equals("full")) {
-                            gamestart = true;
-                        } else if (line.equals("win1")) {
-                            player1win = true;
-                        } else if (line.equals("win2")) {
-                            player2win = true;
-                        } else if (line.equals("1")) {
-                            player = 1;
-                        } else if (line.equals("2")) {
-                            player = 2;
-                        } else if (line.equals("[Server] A player left the lobby")) {
-                            if (player == 1) {
-                                player1win = true;
-                            } else {
-                                player2win = true;
-                            }
-                        } else if (line.equals("newturn") && playerturn != player) {
-                            newturn = true;
-                            if (playerturn == 1) {
-                                playerturn = 2;
-                            } else if (playerturn == 2) {
-                                playerturn = 1;
-                            }
-                        } else {
-                            becomestring = line;
-                        }
-
-                    }
-                } catch (IOException e) {
-                    System.out.println("[SOCKET] Socket disconnected");
-                    System.exit(0);
-                }
-            }
-        }
-
-    }
+    
 
 }
 
