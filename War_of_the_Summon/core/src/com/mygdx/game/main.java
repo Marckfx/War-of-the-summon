@@ -62,7 +62,7 @@ public class main extends ApplicationAdapter {
 
     @Override
     public void create() {
-        connection();
+        //connection();
         batch = new SpriteBatch();
         figurstats = new BitmapFont();
         figurstats.getData().scale(1.3f);
