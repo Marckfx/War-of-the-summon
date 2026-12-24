@@ -18,44 +18,61 @@ import java.util.ArrayList;
 
 import figures.*;
 
-
 public class main extends ApplicationAdapter {
 
+    // Zeichenressourcen und Bausteine für Brett, Eingabe und Regeln.
     SpriteBatch batch;
     Maxlive maxlive = new Maxlive();
     Field field = new Field();
     Click click = new Click();
     Buildbuttons buildbuttons = new Buildbuttons();
     Calculate calculate = new Calculate();
-    private int clickx = -1;
-    private int clicky = -1;
-    private int clickrx = -1;
-    private int clickry = -1;
-    private int playerturn = 1;
-    private int player1live = 45;
-    private int player2live = 45;
-    private int buildfigure = -1;
-    private int turnbuild = 0;
+    // Klickkoordinaten auf dem Brett. -1 bedeutet: kein Klick gespeichert.
+    private int leftClickX = -1;
+    private int leftClickY = -1;
+    private int rightClickX = -1;
+    private int rightClickY = -1;
+    // Spieler, der aktuell am Zug ist. Die beiden nächsten Felder zählen die Festungs-Lebenspunkte.
+    private int activePlayerId = 1;
+    private int player1CastleHealth = 45;
+    private int player2CastleHealth = 45;
+    // Index des gewählten Bau-Buttons. -1 bedeutet: kein Button gewählt.
+    private int selectedBuildButtonIndex = -1;
+    // Anzahl abgeschlossener Züge in der anfänglichen Aufstellphase.
+    private int setupTurnsCompleted = 0;
+    // Im lokalen Modus übernimmt dieser Wert den aktiven Spieler.
     private int player = 0;
     private boolean newturn = false;
-    private boolean build = true;
-    private boolean turnend = false;
-    private boolean player1win = false;
-    private boolean player2win = false;
-    private boolean gamestart = false;
+    // Nur während der anfänglichen Aufstellung; die Bauzonen sind davon unabhängig.
+    private boolean inSetupPhase = true;
+    // Ein erfolgreicher Bauzug fordert den nächsten Spielerwechsel an.
+    private boolean endTurnRequested = false;
+    // Siegerstatus für Anzeige und Countdown.
+    private boolean player1Won = false;
+    private boolean player2Won = false;
+    private boolean gameStarted = false;
+    // Merker aus der früheren Ergebnisübertragung.
     private boolean sendpoints = false;
-    private int[] bewegenmalen = null;
-    private int[] attackmalen = null;
-    private Figures buildfigur;
-    private Figures clickf = null;
-    private Figures statsfigur = null;
+    // Indizes in der Feldliste. null bedeutet, dass dafür keine Zielliste vorliegt.
+    private int[] moveTargetIndices = null;
+    private int[] attackTargetIndices = null;
+    // Bereits erzeugt; erst nach der Auswertung aller Felder zur Figurenliste hinzufügen.
+    private Figures pendingPlacement;
+    // Ausgewählte Brettfigur für Bewegung und Angriff.
+    private Figures selectedBoardFigure = null;
+    // Figur für die Werteanzeige; darf von der Brettauswahl abweichen.
+    private Figures displayedStatsFigure = null;
+    // Figuren auf dem Brett, einschließlich der Festungsteile.
     private ArrayList<Figures> figures = new ArrayList<>();
+    // Verbindung und Nachrichten aus dem früheren Netzwerkmodus.
     private Socket socket;
-    private String sendstring;
-    private String becomestring;
+    private String outgoingMessage;
+    private String receivedBoardState;
     private final Draw draw = new Draw();
     Texture loading;
-    int restartcounter = 1800;
+    // Verbleibende Render-Durchläufe bis zum Schließen nach einem Sieg.
+    int framesUntilClose = 1800;
+    // Felder des alten Login-Ablaufs; lokales Spiel überspringt ihn.
     int ID;
     String username = null;
     String password = null;
@@ -63,14 +80,15 @@ public class main extends ApplicationAdapter {
     boolean textshown = false;
     Keyboard keyboard = new Keyboard();
     String key="marck1826158128561825621785618";
-    BitmapFont figurstats ;
+    // Schrift für Werteanzeige und Statusmeldungen.
+    BitmapFont statsFont ;
 
     @Override
     public void create() {
         //connection();
         batch = new SpriteBatch();
-        figurstats = new BitmapFont();
-        figurstats.getData().scale(1.3f);
+        statsFont = new BitmapFont();
+        statsFont.getData().scale(1.3f);
         field.generatField();
         buildbuttons.Buildbutton();
         Feste castle = new Feste(1, 0, 5, 15);
@@ -94,50 +112,50 @@ public class main extends ApplicationAdapter {
         if (username != null && password != null && !singup) {
             //singin();
         }
-        gamestart = true;
+        gameStarted = true;
         singup = true;
 
         if (singup) {
-            if (gamestart && !player1win && !player2win) {
+            if (gameStarted && !player1Won && !player2Won) {
                 /*if (newturn) {
                     getsend();
                 }*/
-                player=playerturn;  
-                if (player == playerturn) {
+                player=activePlayerId;  
+                if (player == activePlayerId) {
                     clickhandler();
-                    if (build) {
+                    if (inSetupPhase) {
                         buildphase();
                     } else {
                         gamephase();
                     }
                 }
-                for (int i = 1; i < field.getFieldparts().size(); i++) {
-                    Fieldparts fields = field.getFieldparts().get(i);
-                    draw.drawfield(fields, i, build, playerturn, batch);
-                    draw.drawattackandmove(fields, i, attackmalen, bewegenmalen, figures, playerturn, batch);
+                for (int tileIndex = 1; tileIndex < field.getFieldparts().size(); tileIndex++) {
+                    Fieldparts tile = field.getFieldparts().get(tileIndex);
+                    draw.drawfield(tile, tileIndex, inSetupPhase, activePlayerId, batch);
+                    draw.drawattackandmove(tile, tileIndex, attackTargetIndices, moveTargetIndices, figures, activePlayerId, batch);
                     for (Figures figure : figures) {
-                        draw.drawfigures(fields, figure, clickx, clicky, build, batch);
-                        clickfigures(fields, i, figure);
+                        draw.drawfigures(tile, figure, leftClickX, leftClickY, inSetupPhase, batch);
+                        clickfigures(tile, tileIndex, figure);
                     }
-                    movefigur(fields, i);
-                    attackfigure(fields, i);
+                    movefigur(tile, tileIndex);
+                    attackfigure(tile, tileIndex);
                 }
-                buildfigure =draw.drawbutton(buildbuttons, clickx, clicky, batch, statsfigur, playerturn, maxlive);
-                if (buildfigur != null) {
-                    figures.add(buildfigur);
-                    buildfigur = null;
+                selectedBuildButtonIndex =draw.drawbutton(buildbuttons, leftClickX, leftClickY, batch, displayedStatsFigure, activePlayerId, maxlive);
+                if (pendingPlacement != null) {
+                    figures.add(pendingPlacement);
+                    pendingPlacement = null;
                 }
-                draw.drawstats(statsfigur, player1live, player2live, player, batch, figurstats);
+                draw.drawstats(displayedStatsFigure, player1CastleHealth, player2CastleHealth, player, batch, statsFont);
                 deletdeadfigurs();
-            } else if (!gamestart && !player1win && !player2win) {
+            } else if (!gameStarted && !player1Won && !player2Won) {
 
                 batch.draw(Textures.loading, 700, 900);
             }
             end();
-            if (player2win || player1win) {
-                restartcounter--;
-                figurstats.draw(batch, "Noch" + Math.round(restartcounter / 60f) + " Sekunden bis das Spiel sich Schließt oder drücke Leertaste", 550, 350);
-                if (restartcounter <= 0 || Gdx.input.isKeyJustPressed(Input.Keys.SPACE)) {
+            if (player2Won || player1Won) {
+                framesUntilClose--;
+                statsFont.draw(batch, "Noch" + Math.round(framesUntilClose / 60f) + " Sekunden bis das Spiel sich Schließt oder drücke Leertaste", 550, 350);
+                if (framesUntilClose <= 0 || Gdx.input.isKeyJustPressed(Input.Keys.SPACE)) {
                     System.exit(0);
                 }
             }
@@ -145,9 +163,9 @@ public class main extends ApplicationAdapter {
          
             
             if (!textshown&&username==null){
-                figurstats.draw(batch, "bitte gib dein Usernamen ein und bestätige mit Enter", 350, 750);
+                statsFont.draw(batch, "bitte gib dein Usernamen ein und bestätige mit Enter", 350, 750);
                 String input= keyboard.buttonpress();
-                figurstats.draw(batch,input, 450, 550);
+                statsFont.draw(batch,input, 450, 550);
                 if(Gdx.input.isKeyJustPressed(Input.Keys.ENTER)){
                     username=input;
                     textshown=true;
@@ -156,9 +174,9 @@ public class main extends ApplicationAdapter {
                 }
             }
             if(textshown&&password==null){
-                figurstats.draw(batch, "bitte gib dein Passwort ein und bestätige mit enter", 350, 750);
+                statsFont.draw(batch, "bitte gib dein Passwort ein und bestätige mit enter", 350, 750);
                 String input= keyboard.buttonpress();
-                figurstats.draw(batch,input, 450, 550);
+                statsFont.draw(batch,input, 450, 550);
                 if(Gdx.input.isKeyJustPressed(Input.Keys.ENTER)&&input.length()>0){
                     password=input;
                     System.out.println(password);
@@ -175,126 +193,119 @@ public class main extends ApplicationAdapter {
     }
 
     /**
-     * Entfernt besiegte Figuren vom Feld
+     * Entfernt pro Aufruf höchstens eine besiegte Einheit. Festungsteile bleiben für die Siegprüfung erhalten.
      */
     public void deletdeadfigurs() {
-        Figures deletme = null;
-        for (Figures dead : figures) {
-            if (!(dead instanceof Feste))
-                if (dead.getLive() <= 0) {
-                    deletme = dead;
+        Figures figureToRemove = null;
+        for (Figures candidate : figures) {
+            if (!(candidate instanceof Feste))
+                if (candidate.getLive() <= 0) {
+                    figureToRemove = candidate;
                 }
         }
-        if (deletme != null) {
-            figures.remove(deletme);
+        if (figureToRemove != null) {
+            figures.remove(figureToRemove);
         }
     }
 
    
+    /**
+     * Liest den übertragenen Brettstand ein und ersetzt die aktuelle Figurenliste.
+     */
     public void getsend() {
 
-        String send = becomestring;
-        String[] resultfigure = send.split("/");
-        ArrayList<Figures> figuressend = new ArrayList<>();
-        for (String figurestring : resultfigure) {
-            String[] resultfigurestats = figurestring.split("#");
-            int playersend = Integer.parseInt(resultfigurestats[1]);
-            int livesend = Integer.parseInt(resultfigurestats[2]);
-            int xsend = Integer.parseInt(resultfigurestats[3]);
-            int ysend = Integer.parseInt(resultfigurestats[4]);
-            getrightfigure(resultfigurestats[0], playersend, xsend, ysend, livesend, figuressend);
+        String boardState = receivedBoardState;
+        String[] figureRecords = boardState.split("/");
+        ArrayList<Figures> receivedFigures = new ArrayList<>();
+        for (String figureRecord : figureRecords) {
+            String[] figureFields = figureRecord.split("#");
+            int ownerId = Integer.parseInt(figureFields[1]);
+            int currentHealth = Integer.parseInt(figureFields[2]);
+            int boardX = Integer.parseInt(figureFields[3]);
+            int boardY = Integer.parseInt(figureFields[4]);
+            getrightfigure(figureFields[0], ownerId, boardX, boardY, currentHealth, receivedFigures);
         }
-        figures = figuressend;
+        figures = receivedFigures;
         newturn = false;
     }
 
     /**
-     * Erzeugt eine Figur aus den übertragenen Daten
-     *
-     * @param check       Gibt an welchen Namen die Figur hat
-     * @param playersend  Gibt an welchem Spieler die Figur gehört
-     * @param xsend       Gibt die X position der Figur an
-     * @param ysend       Gibt die Y position der Figur an
-     * @param livesend    Gibt das aktuelle Leben der Figur an
-     * @param figuressend Ist das array wo alle Figuren gespeichert werden
+     * Erzeugt anhand des übertragenen Figurentyps eine Figur und fügt sie der empfangenen Figurenliste hinzu.
      */
-    public void getrightfigure(String check, int playersend, int xsend, int ysend, int livesend, ArrayList<Figures> figuressend) {
-        switch (check) {
+    public void getrightfigure(String figureType, int ownerId, int boardX, int boardY, int currentHealth, ArrayList<Figures> receivedFigures) {
+        switch (figureType) {
             case "Bauer":
-                figuressend.add(new Bauer(playersend, xsend, ysend, livesend));
+                receivedFigures.add(new Bauer(ownerId, boardX, boardY, currentHealth));
                 break;
             case "Feste":
-                figuressend.add(new Feste(playersend, xsend, ysend, livesend));
+                receivedFigures.add(new Feste(ownerId, boardX, boardY, currentHealth));
                 break;
             case "Armbrustschuetze":
-                figuressend.add(new Armbrustschuetze(playersend, xsend, ysend, livesend));
+                receivedFigures.add(new Armbrustschuetze(ownerId, boardX, boardY, currentHealth));
                 break;
             case "Drache":
-                figuressend.add(new Drache(playersend, xsend, ysend, livesend));
+                receivedFigures.add(new Drache(ownerId, boardX, boardY, currentHealth));
                 break;
             case "Katapult":
-                figuressend.add(new Katapult(playersend, xsend, ysend, livesend));
+                receivedFigures.add(new Katapult(ownerId, boardX, boardY, currentHealth));
                 break;
             case "Oger":
-                figuressend.add(new Oger(playersend, xsend, ysend, livesend));
+                receivedFigures.add(new Oger(ownerId, boardX, boardY, currentHealth));
                 break;
             case "Priester":
-                figuressend.add(new Priester(playersend, xsend, ysend, livesend));
+                receivedFigures.add(new Priester(ownerId, boardX, boardY, currentHealth));
                 break;
             case "Reiter":
-                figuressend.add(new Reiter(playersend, xsend, ysend, livesend));
+                receivedFigures.add(new Reiter(ownerId, boardX, boardY, currentHealth));
                 break;
             case "Schildwacht":
-                figuressend.add(new Schildwacht(playersend, xsend, ysend, livesend));
+                receivedFigures.add(new Schildwacht(ownerId, boardX, boardY, currentHealth));
                 break;
             case "Turm":
-                figuressend.add(new Turm(playersend, xsend, ysend, livesend));
+                receivedFigures.add(new Turm(ownerId, boardX, boardY, currentHealth));
                 break;
             case "Uruk":
-                figuressend.add(new Uruk(playersend, xsend, ysend, livesend));
+                receivedFigures.add(new Uruk(ownerId, boardX, boardY, currentHealth));
                 break;
             case "Viper":
-                figuressend.add(new Viper(playersend, xsend, ysend, livesend));
+                receivedFigures.add(new Viper(ownerId, boardX, boardY, currentHealth));
                 break;
             case "Waechter":
-                figuressend.add(new Waechter(playersend, xsend, ysend, livesend));
+                receivedFigures.add(new Waechter(ownerId, boardX, boardY, currentHealth));
                 break;
         }
     }
 
 
     /**
-     * Überprüft welche Figur an der jeweiligen Position des Klicks ist und wählt diese aus
-     *
-     * @param fields Gibt das Feld die geprüft wir an
-     * @param j      Gibt die zahl an wo das feld im array liegt
-     * @param figur  Gibt die Figur die geprüft wir an
+     * Verarbeitet eine Brettauswahl, einen Bauversuch oder das Aufheben der aktuellen Auswahl.
      */
-    public void clickfigures(Fieldparts fields, int j, Figures figur) {
-        boolean reset = true;
-        if (figur.getX() == clickx && figur.getY() == clicky && fields.X == clickx && fields.Y == clicky && bewegenmalen == null) {
-            bewegenmalen = calculate.calculatmove(clickx, clicky, j, figur);
-            attackmalen = calculate.calculateattack(clickx, clicky, j, figur);
-            clickf = figur;
-            statsfigur = figur;
-        } else if (buildfigure >= 0 && clickrx == fields.X && clickry == fields.Y) {
-            if (buildfigures(j)) {
-                buildfigure = -1;
+    public void clickfigures(Fieldparts tile, int tileIndex, Figures candidate) {
+        boolean shouldResetSelection = true;
+        if (candidate.getX() == leftClickX && candidate.getY() == leftClickY && tile.X == leftClickX && tile.Y == leftClickY && moveTargetIndices == null) {
+            moveTargetIndices = calculate.calculatmove(leftClickX, leftClickY, tileIndex, candidate);
+            attackTargetIndices = calculate.calculateattack(leftClickX, leftClickY, tileIndex, candidate);
+            selectedBoardFigure = candidate;
+            displayedStatsFigure = candidate;
+        } else if (selectedBuildButtonIndex >= 0 && rightClickX == tile.X && rightClickY == tile.Y) {
+            if (buildfigures(tileIndex)) {
+                selectedBuildButtonIndex = -1;
                 resetclick();
-                turnend = true;
+                endTurnRequested = true;
             }
-        } else if (clickf != null && clickrx > 0 && clickry > 0) {
-            if(attackmalen!=null){
-                for (int k : attackmalen) {
-                    if (k >= 0) {
-                        if (field.getFieldparts().get(k).getX() == clickrx && field.getFieldparts().get(k).getY() == clickry) {
-                            reset = false;
+        } else if (selectedBoardFigure != null && rightClickX > 0 && rightClickY > 0) {
+            // Nach einem Angriff kann es für die Figur keine Angriffsziele mehr geben.
+            if(attackTargetIndices!=null){
+                for (int targetTileIndex : attackTargetIndices) {
+                    if (targetTileIndex >= 0) {
+                        if (field.getFieldparts().get(targetTileIndex).getX() == rightClickX && field.getFieldparts().get(targetTileIndex).getY() == rightClickY) {
+                            shouldResetSelection = false;
                             break;
                         }
                     }
                 }
             }
-            if (reset) {
+            if (shouldResetSelection) {
                 resetclick();
             }
         }
@@ -305,106 +316,105 @@ public class main extends ApplicationAdapter {
 
 
     /**
-     * Erzeugt eine neue Figur in der Bauphase
-     *
-     * @param j Gibt die nummer des Buttons an der betätigt wurde
-     * @return true, wenn eine Figur ausgewählt wurde
+     * Prüft, ob der gewählte Figurtyp auf diesem Feld platziert werden darf, und bereitet die Figur vor.
+     * @param tileIndex Index des Zielfelds in der Feldliste
+     * @return true, wenn eine Figur zur Platzierung vorbereitet wurde
      */
-    public boolean buildfigures(int j) {
-        if (buildfigure == 0) {
-            if (playerturn == 1 && j <= 39 && j != 6 && j != 7 && j != 8) {
-                buildfigur = new Bauer(playerturn, clickrx, clickry, maxlive.getMaxlivebauer());
+    public boolean buildfigures(int tileIndex) {
+        if (selectedBuildButtonIndex == 0) {
+            if (activePlayerId == 1 && tileIndex <= 39 && tileIndex != 6 && tileIndex != 7 && tileIndex != 8) {
+                pendingPlacement = new Bauer(activePlayerId, rightClickX, rightClickY, maxlive.getMaxlivebauer());
                 return true;
-            } else if (playerturn == 2 && j > 130 && j != 163 && j != 162 && j != 164) {
-                buildfigur = new Bauer(playerturn, clickrx, clickry, maxlive.getMaxlivebauer());
-                return true;
-            }
-        } else if (buildfigure == 1) {
-            if (playerturn == 1 && j <= 39 && j != 6 && j != 7 && j != 8) {
-                buildfigur = new Armbrustschuetze(playerturn, clickrx, clickry, maxlive.getMaxlivearmbrustschuetze());
-                return true;
-            } else if (playerturn == 2 && j > 130 && j != 163 && j != 162 && j != 164) {
-                buildfigur = new Armbrustschuetze(playerturn, clickrx, clickry, maxlive.getMaxlivearmbrustschuetze());
+            } else if (activePlayerId == 2 && tileIndex > 130 && tileIndex != 163 && tileIndex != 162 && tileIndex != 164) {
+                pendingPlacement = new Bauer(activePlayerId, rightClickX, rightClickY, maxlive.getMaxlivebauer());
                 return true;
             }
-        } else if (buildfigure == 2) {
-            if (playerturn == 1 && j <= 39 && j != 6 && j != 7 && j != 8) {
-                buildfigur = new Drache(playerturn, clickrx, clickry, maxlive.getMaxlivedrache());
+        } else if (selectedBuildButtonIndex == 1) {
+            if (activePlayerId == 1 && tileIndex <= 39 && tileIndex != 6 && tileIndex != 7 && tileIndex != 8) {
+                pendingPlacement = new Armbrustschuetze(activePlayerId, rightClickX, rightClickY, maxlive.getMaxlivearmbrustschuetze());
                 return true;
-            } else if (playerturn == 2 && j > 130 && j != 163 && j != 162 && j != 164) {
-                buildfigur = new Drache(playerturn, clickrx, clickry, maxlive.getMaxlivedrache());
-                return true;
-            }
-        } else if (buildfigure == 3) {
-            if (playerturn == 1 && j <= 39 && j != 6 && j != 7 && j != 8) {
-                buildfigur = new Katapult(playerturn, clickrx, clickry, maxlive.getMaxlivekatapult());
-                return true;
-            } else if (playerturn == 2 && j > 130 && j != 163 && j != 162 && j != 164) {
-                buildfigur = new Katapult(playerturn, clickrx, clickry, maxlive.getMaxlivekatapult());
+            } else if (activePlayerId == 2 && tileIndex > 130 && tileIndex != 163 && tileIndex != 162 && tileIndex != 164) {
+                pendingPlacement = new Armbrustschuetze(activePlayerId, rightClickX, rightClickY, maxlive.getMaxlivearmbrustschuetze());
                 return true;
             }
-        } else if (buildfigure == 4) {
-            if (playerturn == 1 && j <= 39 && j != 6 && j != 7 && j != 8) {
-                buildfigur = new Oger(playerturn, clickrx, clickry, maxlive.getMaxliveoger());
+        } else if (selectedBuildButtonIndex == 2) {
+            if (activePlayerId == 1 && tileIndex <= 39 && tileIndex != 6 && tileIndex != 7 && tileIndex != 8) {
+                pendingPlacement = new Drache(activePlayerId, rightClickX, rightClickY, maxlive.getMaxlivedrache());
                 return true;
-            } else if (playerturn == 2 && j > 130 && j != 163 && j != 162 && j != 164) {
-                buildfigur = new Oger(playerturn, clickrx, clickry, maxlive.getMaxliveoger());
-                return true;
-            }
-        } else if (buildfigure == 5) {
-            if (playerturn == 1 && j <= 39 && j != 6 && j != 7 && j != 8) {
-                buildfigur = new Priester(playerturn, clickrx, clickry, maxlive.getMaxlivepriester());
-                return true;
-            } else if (playerturn == 2 && j > 130 && j != 163 && j != 162 && j != 164) {
-                buildfigur = new Priester(playerturn, clickrx, clickry, maxlive.getMaxlivepriester());
+            } else if (activePlayerId == 2 && tileIndex > 130 && tileIndex != 163 && tileIndex != 162 && tileIndex != 164) {
+                pendingPlacement = new Drache(activePlayerId, rightClickX, rightClickY, maxlive.getMaxlivedrache());
                 return true;
             }
-        } else if (buildfigure == 6) {
-            if (playerturn == 1 && j <= 39 && j != 6 && j != 7 && j != 8) {
-                buildfigur = new Reiter(playerturn, clickrx, clickry, maxlive.getMaxlivereiter());
+        } else if (selectedBuildButtonIndex == 3) {
+            if (activePlayerId == 1 && tileIndex <= 39 && tileIndex != 6 && tileIndex != 7 && tileIndex != 8) {
+                pendingPlacement = new Katapult(activePlayerId, rightClickX, rightClickY, maxlive.getMaxlivekatapult());
                 return true;
-            } else if (playerturn == 2 && j > 130 && j != 163 && j != 162 && j != 164) {
-                buildfigur = new Reiter(playerturn, clickrx, clickry, maxlive.getMaxlivereiter());
-                return true;
-            }
-        } else if (buildfigure == 7) {
-            if (playerturn == 1 && j <= 39 && j != 6 && j != 7 && j != 8) {
-                buildfigur = new Schildwacht(playerturn, clickrx, clickry, maxlive.getMaxliveschildwacht());
-                return true;
-            } else if (playerturn == 2 && j > 130 && j != 163 && j != 162 && j != 164) {
-                buildfigur = new Schildwacht(playerturn, clickrx, clickry, maxlive.getMaxliveschildwacht());
+            } else if (activePlayerId == 2 && tileIndex > 130 && tileIndex != 163 && tileIndex != 162 && tileIndex != 164) {
+                pendingPlacement = new Katapult(activePlayerId, rightClickX, rightClickY, maxlive.getMaxlivekatapult());
                 return true;
             }
-        } else if (buildfigure == 8) {
-            if (playerturn == 1 && j <= 39 && j != 6 && j != 7 && j != 8) {
-                buildfigur = new Turm(playerturn, clickrx, clickry, maxlive.getMaxliveturm());
+        } else if (selectedBuildButtonIndex == 4) {
+            if (activePlayerId == 1 && tileIndex <= 39 && tileIndex != 6 && tileIndex != 7 && tileIndex != 8) {
+                pendingPlacement = new Oger(activePlayerId, rightClickX, rightClickY, maxlive.getMaxliveoger());
                 return true;
-            } else if (playerturn == 2 && j > 130 && j != 163 && j != 162 && j != 164) {
-                buildfigur = new Turm(playerturn, clickrx, clickry, maxlive.getMaxliveturm());
-                return true;
-            }
-        } else if (buildfigure == 9) {
-            if (playerturn == 1 && j <= 39 && j != 6 && j != 7 && j != 8) {
-                buildfigur = new Uruk(playerturn, clickrx, clickry, maxlive.getMaxliveuruk());
-                return true;
-            } else if (playerturn == 2 && j > 130 && j != 163 && j != 162 && j != 164) {
-                buildfigur = new Uruk(playerturn, clickrx, clickry, maxlive.getMaxliveuruk());
+            } else if (activePlayerId == 2 && tileIndex > 130 && tileIndex != 163 && tileIndex != 162 && tileIndex != 164) {
+                pendingPlacement = new Oger(activePlayerId, rightClickX, rightClickY, maxlive.getMaxliveoger());
                 return true;
             }
-        } else if (buildfigure == 10) {
-            if (playerturn == 1 && j <= 39 && j != 6 && j != 7 && j != 8) {
-                buildfigur = new Viper(playerturn, clickrx, clickry, maxlive.getMaxliveViper());
+        } else if (selectedBuildButtonIndex == 5) {
+            if (activePlayerId == 1 && tileIndex <= 39 && tileIndex != 6 && tileIndex != 7 && tileIndex != 8) {
+                pendingPlacement = new Priester(activePlayerId, rightClickX, rightClickY, maxlive.getMaxlivepriester());
                 return true;
-            } else if (playerturn == 2 && j > 130 && j != 163 && j != 162 && j != 164) {
-                buildfigur = new Viper(playerturn, clickrx, clickry, maxlive.getMaxliveViper());
+            } else if (activePlayerId == 2 && tileIndex > 130 && tileIndex != 163 && tileIndex != 162 && tileIndex != 164) {
+                pendingPlacement = new Priester(activePlayerId, rightClickX, rightClickY, maxlive.getMaxlivepriester());
                 return true;
             }
-        } else if (buildfigure == 11) {
-            if (playerturn == 1 && j <= 39 && j != 6 && j != 7 && j != 8) {
-                buildfigur = new Waechter(playerturn, clickrx, clickry, maxlive.getMaxlivewaechter());
+        } else if (selectedBuildButtonIndex == 6) {
+            if (activePlayerId == 1 && tileIndex <= 39 && tileIndex != 6 && tileIndex != 7 && tileIndex != 8) {
+                pendingPlacement = new Reiter(activePlayerId, rightClickX, rightClickY, maxlive.getMaxlivereiter());
                 return true;
-            } else if (playerturn == 2 && j > 130 && j != 163 && j != 162 && j != 164) {
-                buildfigur = new Waechter(playerturn, clickrx, clickry, maxlive.getMaxlivewaechter());
+            } else if (activePlayerId == 2 && tileIndex > 130 && tileIndex != 163 && tileIndex != 162 && tileIndex != 164) {
+                pendingPlacement = new Reiter(activePlayerId, rightClickX, rightClickY, maxlive.getMaxlivereiter());
+                return true;
+            }
+        } else if (selectedBuildButtonIndex == 7) {
+            if (activePlayerId == 1 && tileIndex <= 39 && tileIndex != 6 && tileIndex != 7 && tileIndex != 8) {
+                pendingPlacement = new Schildwacht(activePlayerId, rightClickX, rightClickY, maxlive.getMaxliveschildwacht());
+                return true;
+            } else if (activePlayerId == 2 && tileIndex > 130 && tileIndex != 163 && tileIndex != 162 && tileIndex != 164) {
+                pendingPlacement = new Schildwacht(activePlayerId, rightClickX, rightClickY, maxlive.getMaxliveschildwacht());
+                return true;
+            }
+        } else if (selectedBuildButtonIndex == 8) {
+            if (activePlayerId == 1 && tileIndex <= 39 && tileIndex != 6 && tileIndex != 7 && tileIndex != 8) {
+                pendingPlacement = new Turm(activePlayerId, rightClickX, rightClickY, maxlive.getMaxliveturm());
+                return true;
+            } else if (activePlayerId == 2 && tileIndex > 130 && tileIndex != 163 && tileIndex != 162 && tileIndex != 164) {
+                pendingPlacement = new Turm(activePlayerId, rightClickX, rightClickY, maxlive.getMaxliveturm());
+                return true;
+            }
+        } else if (selectedBuildButtonIndex == 9) {
+            if (activePlayerId == 1 && tileIndex <= 39 && tileIndex != 6 && tileIndex != 7 && tileIndex != 8) {
+                pendingPlacement = new Uruk(activePlayerId, rightClickX, rightClickY, maxlive.getMaxliveuruk());
+                return true;
+            } else if (activePlayerId == 2 && tileIndex > 130 && tileIndex != 163 && tileIndex != 162 && tileIndex != 164) {
+                pendingPlacement = new Uruk(activePlayerId, rightClickX, rightClickY, maxlive.getMaxliveuruk());
+                return true;
+            }
+        } else if (selectedBuildButtonIndex == 10) {
+            if (activePlayerId == 1 && tileIndex <= 39 && tileIndex != 6 && tileIndex != 7 && tileIndex != 8) {
+                pendingPlacement = new Viper(activePlayerId, rightClickX, rightClickY, maxlive.getMaxliveViper());
+                return true;
+            } else if (activePlayerId == 2 && tileIndex > 130 && tileIndex != 163 && tileIndex != 162 && tileIndex != 164) {
+                pendingPlacement = new Viper(activePlayerId, rightClickX, rightClickY, maxlive.getMaxliveViper());
+                return true;
+            }
+        } else if (selectedBuildButtonIndex == 11) {
+            if (activePlayerId == 1 && tileIndex <= 39 && tileIndex != 6 && tileIndex != 7 && tileIndex != 8) {
+                pendingPlacement = new Waechter(activePlayerId, rightClickX, rightClickY, maxlive.getMaxlivewaechter());
+                return true;
+            } else if (activePlayerId == 2 && tileIndex > 130 && tileIndex != 163 && tileIndex != 162 && tileIndex != 164) {
+                pendingPlacement = new Waechter(activePlayerId, rightClickX, rightClickY, maxlive.getMaxlivewaechter());
                 return true;
             }
         }
@@ -412,25 +422,22 @@ public class main extends ApplicationAdapter {
     }
 
     /**
-     * Setzt die Figur an die Position des Rechtsklicks
-     *
-     * @param fields Gibt das Feld an das geprüft wir
-     * @param i      Gibt die zahl an wo das feld im array liegt
+     * Bewegt die ausgewählte eigene Figur auf das angeklickte Feld, wenn es erreichbar und frei ist.
      */
-    public void movefigur(Fieldparts fields, int i) {
-        boolean moveble = true;
-        if (fields.X == clickrx && fields.Y == clickry && bewegenmalen != null && clickf.getPlayer() == playerturn) {
-            for (int k : bewegenmalen) {
+    public void movefigur(Fieldparts tile, int tileIndex) {
+        boolean destinationUnoccupied = true;
+        if (tile.X == rightClickX && tile.Y == rightClickY && moveTargetIndices != null && selectedBoardFigure.getPlayer() == activePlayerId) {
+            for (int targetTileIndex : moveTargetIndices) {
                 for (Figures figure : figures) {
-                    if (fields.X == figure.getX() && fields.Y == figure.getY()) {
-                        moveble = false;
+                    if (tile.X == figure.getX() && tile.Y == figure.getY()) {
+                        destinationUnoccupied = false;
                         break;
                     }
                 }
-                if (k == i && moveble) {
-                    clickf.setX(clickrx);
-                    clickf.setY(clickry);
-                    clickf.setMoved(true);
+                if (targetTileIndex == tileIndex && destinationUnoccupied) {
+                    selectedBoardFigure.setX(rightClickX);
+                    selectedBoardFigure.setY(rightClickY);
+                    selectedBoardFigure.setMoved(true);
                     resetclick();
                     break;
                 }
@@ -439,42 +446,39 @@ public class main extends ApplicationAdapter {
     }
 
     /**
-     * Greift figur an und nimmt ihre posiotion ein und schibt sie ein feld richtung ihrer Burg
-     *
-     * @param fields Gibt das Feld an das geprüft wir
-     * @param i      Gibt die zahl an wo das feld im array liegt
+     * Führt einen gültigen Angriff aus. Normale Gegner werden ein Feld Richtung eigener Festung geschoben. Bei Festungsteilen rückt stattdessen der Angreifer vor.
      */
-    public void attackfigure(Fieldparts fields, int i) {
-        boolean attackeble = false;
-        Figures attacked = null;
-        if (fields.X == clickrx && fields.Y == clickry && attackmalen != null && clickf.getPlayer() == playerturn) {
-            for (int k : attackmalen) {
+    public void attackfigure(Fieldparts tile, int tileIndex) {
+        boolean targetFound = false;
+        Figures defender = null;
+        if (tile.X == rightClickX && tile.Y == rightClickY && attackTargetIndices != null && selectedBoardFigure.getPlayer() == activePlayerId) {
+            for (int targetTileIndex : attackTargetIndices) {
                 for (Figures figure : figures) {
-                    if (k == i && fields.X == figure.getX() && fields.Y == figure.getY() && figure.getPlayer() != playerturn) {
-                        attackeble = true;
-                        attacked = figure;
+                    if (targetTileIndex == tileIndex && tile.X == figure.getX() && tile.Y == figure.getY() && figure.getPlayer() != activePlayerId) {
+                        targetFound = true;
+                        defender = figure;
                     }
                 }
 
-                if (attackeble) {
-                    if (attacked instanceof Feste) {
-                        if (attacked.getPlayer() == 1) {
-                            clickf.setX(attacked.getX() + clickf.getAttackrange());
+                if (targetFound) {
+                    if (defender instanceof Feste) {
+                        if (defender.getPlayer() == 1) {
+                            selectedBoardFigure.setX(defender.getX() + selectedBoardFigure.getAttackrange());
                         } else {
-                            clickf.setX(attacked.getX() - clickf.getAttackrange());
+                            selectedBoardFigure.setX(defender.getX() - selectedBoardFigure.getAttackrange());
                         }
                     } else {
-                        if (attacked.getPlayer() == 1) {
-                            attacked.setX(attacked.getX() - 1);
+                        if (defender.getPlayer() == 1) {
+                            defender.setX(defender.getX() - 1);
                         } else {
-                            attacked.setX(attacked.getX() + 1);
+                            defender.setX(defender.getX() + 1);
                         }
-                        clickf.setX(clickrx);
-                        clickf.setY(clickry);
+                        selectedBoardFigure.setX(rightClickX);
+                        selectedBoardFigure.setY(rightClickY);
                     }
-                    attacked.setLive(attacked.getLive() - clickf.getAttack());
-                    clickf.setMoved(true);
-                    clickf.setAttacked(true);
+                    defender.setLive(defender.getLive() - selectedBoardFigure.getAttack());
+                    selectedBoardFigure.setMoved(true);
+                    selectedBoardFigure.setAttacked(true);
                     resetclick();
                     break;
                 }
@@ -483,33 +487,33 @@ public class main extends ApplicationAdapter {
     }
 
     /**
-     * beendet die Bauphase
+     * Wechselt nach einem Bauzug oder per Leertaste den Spieler. Nach zehn Zügen endet die Aufstellphase.
      */
     public void buildphase() {
-        if (Gdx.input.isKeyJustPressed(Input.Keys.SPACE) || turnend) {
-            if (playerturn == 1) {
-                playerturn = 2;
-            } else if (playerturn == 2) {
-                playerturn = 1;
+        if (Gdx.input.isKeyJustPressed(Input.Keys.SPACE) || endTurnRequested) {
+            if (activePlayerId == 1) {
+                activePlayerId = 2;
+            } else if (activePlayerId == 2) {
+                activePlayerId = 1;
             }
-            turnbuild += 1;
-            turnend = false;
+            setupTurnsCompleted += 1;
+            endTurnRequested = false;
             resetclick();
         }
-        if (turnbuild == 10) {
-            build = false;
+        if (setupTurnsCompleted == 10) {
+            inSetupPhase = false;
         }
     }
 
     /**
-     * beendet eine Runde
+     * Wechselt per Leertaste den Spieler und setzt Bewegungs- und Angriffsstatus für den nächsten Zug zurück.
      */
     public void gamephase() {
         if (Gdx.input.isKeyJustPressed(Input.Keys.SPACE)) {
-            if (playerturn == 1) {
-                playerturn = 2;
-            } else if (playerturn == 2) {
-                playerturn = 1;
+            if (activePlayerId == 1) {
+                activePlayerId = 2;
+            } else if (activePlayerId == 2) {
+                activePlayerId = 1;
             }
             for (Figures figure : figures) {
                 figure.setMoved(false);
@@ -522,78 +526,78 @@ public class main extends ApplicationAdapter {
     }
 
     /**
-     * setzt alle werte auf null
+     * Löscht die Brettauswahl und ihre Ziele. Setzt Klickkoordinaten auf -1 und lässt die Stats-Anzeige stehen.
      */
     public void resetclick() {
-        bewegenmalen = null;
-        attackmalen = null;
-        clickrx = -1;
-        clickry = -1;
-        clickx = -1;
-        clicky = -1;
-        clickf = null;
+        moveTargetIndices = null;
+        attackTargetIndices = null;
+        rightClickX = -1;
+        rightClickY = -1;
+        leftClickX = -1;
+        leftClickY = -1;
+        selectedBoardFigure = null;
     }
 
     /**
-     * Erzeugt werte für den rechten und linken Mausklick
+     * Erfasst neue Mausklicks. Ein Linksklick verwirft zuerst die alte Brettauswahl.
      */
     public void clickhandler() {
         if (Gdx.input.isButtonJustPressed(Input.Buttons.LEFT)) {
             resetclick();
-            clicky = click.clicksx();
-            clickx = click.clicksy();
+            leftClickY = click.clicksx();
+            leftClickX = click.clicksy();
             
         }
         if (Gdx.input.isButtonJustPressed(Input.Buttons.RIGHT)) {
-            clickry = click.clicksx();
-            clickrx = click.clicksy();
+            rightClickY = click.clicksx();
+            rightClickX = click.clicksy();
         }
     }
 
    
 
     /**
-     * Wird aufgerufen um zu prüfen ob eine Burg zerstört wurde und somit das Spiel beendet wird
+     * Summiert die Lebenspunkte der Festungsteile je Spieler und zeigt bei einem Sieg den Gewinner an.
      */
     public void end() {
-        Texture win;
+        Texture winTexture;
         if (figures != null) {
-            player1live = 0;
-            player2live = 0;
-            for (Figures castlelive : figures) {
-                if (castlelive instanceof Feste) {
-                    if (castlelive.getPlayer() == 1) {
-                        player1live += castlelive.getLive();
-                    } else if (castlelive.getPlayer() == 2) {
-                        player2live += castlelive.getLive();
+            player1CastleHealth = 0;
+            player2CastleHealth = 0;
+            for (Figures castlePart : figures) {
+                if (castlePart instanceof Feste) {
+                    if (castlePart.getPlayer() == 1) {
+                        player1CastleHealth += castlePart.getLive();
+                    } else if (castlePart.getPlayer() == 2) {
+                        player2CastleHealth += castlePart.getLive();
                     }
                 }
             }
         }
-        if (player1live <= 0) {
+        if (player1CastleHealth <= 0) {
             resetclick();
-            player2win = true;
+            player2Won = true;
 
-        } else if (player2live <= 0) {
+        } else if (player2CastleHealth <= 0) {
             resetclick();
-            player1win = true;
+            player1Won = true;
 
         }
-        if (player1win || player2win) {
+        if (player1Won || player2Won) {
             figures = null;
             field = null;
-            if (player2win) {
-                win = new Texture("Player2win.png");
-                batch.draw(win, 550, 400);
-                sendstring = "win2";
+            if (player2Won) {
+                winTexture = new Texture("Player2win.png");
+                batch.draw(winTexture, 550, 400);
+                outgoingMessage = "win2";
                 if (!sendpoints && player == 2) {
                    
                     sendpoints = true;
                 }
-            } else if (player1win) {
-                win = new Texture("Player2win.png");
-                batch.draw(win, 550, 400);
-                sendstring = "win1";
+            } else if (player1Won) {
+                winTexture = new Texture("Player2win.png");
+                batch.draw(winTexture, 550, 400);
+                outgoingMessage = "win1";
                 if (!sendpoints && player == 1) {
                     
                     sendpoints = true;
