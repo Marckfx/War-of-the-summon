@@ -114,7 +114,7 @@ public class main extends ApplicationAdapter {
                 for (int i = 1; i < field.getFieldparts().size(); i++) {
                     Fieldparts fields = field.getFieldparts().get(i);
                     drawfield(fields, i);
-                    drawattackandmove(fields, i);
+                    draw.drawattackandmove(fields, i, attackmalen, bewegenmalen, figures, playerturn, batch);
                     for (Figures figure : figures) {
                         drawfigures(fields, figure);
                         clickfigures(fields, i, figure);
@@ -122,7 +122,8 @@ public class main extends ApplicationAdapter {
                     movefigur(fields, i);
                     attackfigure(fields, i);
                 }
-                drawbutton();
+                buildfigure =draw.drawbutton(buildbuttons, clickx, clicky, batch, statsfigur, playerturn, maxlive);
+                //drawbutton();
                 if (buildfigur != null) {
                     figures.add(buildfigur);
                     buildfigur = null;
@@ -191,68 +192,9 @@ public class main extends ApplicationAdapter {
     }
 
     /**
-     * Gibt die Werte der angeklickten Figur aus
-     */
-    public void drawstats() {
-        if (statsfigur != null) {
-
-            if (statsfigur.getPlayer() == 1) {
-                figurstats.setColor(Color.GREEN);
-            } else {
-                figurstats.setColor(Color.RED);
-            }
-            figurstats.draw(batch, "Name: " + statsfigur.getName(), 1300, 1017);
-            figurstats.draw(batch, "Attacke: " + statsfigur.getAttack(), 1300, 967);
-            figurstats.draw(batch, "Bewegung: " + statsfigur.getMove(), 1300, 927);
-            figurstats.draw(batch, "Angriffsreichweite: " + statsfigur.getAttackrange(), 1300, 887);
-            if (statsfigur instanceof Feste) {
-                if (statsfigur.getPlayer() == 1) {
-                    figurstats.draw(batch, "Leben: " + player1live, 1300, 847);
-                } else {
-                    figurstats.draw(batch, "Leben: " + player2live, 1300, 847);
-                }
-
-            } else {
-                figurstats.draw(batch, "Leben: " + statsfigur.getLive(), 1300, 847);
-            }
-
-        }
-        figurstats.draw(batch, "Du bist Spieler " + player, 1300, 807);
-    }
-
-    /**
-     * Malt die Felder, auf denen man sich bewegen und angreifen kann
-     *
-     * @param fields Gibt das Feld an das geprüft wir
-     * @param i      Gibt die zahl an wo das feld im array liegt
-     */
-    public void drawattackandmove(Fieldparts fields, int i) {
-        if (attackmalen != null) {
-            for (int attack : attackmalen) {
-                if (attack == i && attack > 0 && attack < 170) {
-                    batch.draw(fields.getTextures().get(2), fields.Xpix, fields.Ypix, 81, 81);
-                }
-            }
-            if (bewegenmalen != null) {
-                for (int move : bewegenmalen) {
-                    for (Figures figure : figures) {
-                        if (move == i && move > 0 && move < 170 && fields.X == figure.getX() && fields.Y == figure.getY() && figure.getPlayer() != playerturn) {
-                            batch.draw(fields.getTextures().get(2), fields.Xpix, fields.Ypix, 81, 81);
-                        } else if (move == i && move > 0 && move < 170 && fields.X == figure.getX() && fields.Y == figure.getY() && figure.getPlayer() == playerturn) {
-                            batch.draw(fields.getTextures().get(0), fields.Xpix, fields.Ypix, 81, 81);
-                        } else if (move == i && move > 0 && move < 170) {
-                            batch.draw(fields.getTextures().get(1), fields.Xpix, fields.Ypix, 81, 81);
-                        }
-                    }
-                }
-            }
-        }
-    }
-
-    /**
      * Zeichnet die buttons für die Bauphase
      */
-    public void drawbutton() {
+    /*public void drawbutton() {
         for (int j = 0; j < buildbuttons.getButton1().size(); j++) {
             Button button1 = buildbuttons.getButton1().get(j);
             Button button2 = buildbuttons.getButton2().get(j);
@@ -268,7 +210,7 @@ public class main extends ApplicationAdapter {
                 batch.draw(button2.getTexture2(), button2.getXpix(), button2.getYpix(), 55, 55);
             }
         }
-    }
+    }*/
 
     /**
      * Zeichnet das Feld

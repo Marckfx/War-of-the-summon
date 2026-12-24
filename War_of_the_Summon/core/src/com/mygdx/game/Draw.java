@@ -1,9 +1,13 @@
 package com.mygdx.game;
 import com.badlogic.gdx.graphics.g2d.SpriteBatch;
 import com.badlogic.gdx.graphics.g2d.BitmapFont;
+import com.badlogic.gdx.Gdx;
+import com.badlogic.gdx.Input;
 import com.badlogic.gdx.graphics.Color;
 import figures.*;
-
+import java.util.ArrayList;
+import button.Button;
+import button.Buildbuttons;
 
 public class Draw {
 
@@ -32,6 +36,60 @@ public class Draw {
 
         }
         figurstats.draw(batch, "Du bist Spieler " + player, 1300, 807);
+    }
+    
+     /**
+     * Malt die Felder, auf denen man sich bewegen und angreifen kann
+     *
+     * @param fields Gibt das Feld an das geprüft wir
+     * @param i      Gibt die zahl an wo das feld im array liegt
+     */
+    public void drawattackandmove(Fieldparts fields, int i, int[] attackmalen, int[] bewegenmalen, ArrayList<Figures> figures, int playerturn, SpriteBatch batch) {
+
+        if (attackmalen != null) {
+            for (int attack : attackmalen) {
+                if (attack == i && attack > 0 && attack < 170) {
+                    batch.draw(fields.getTextures().get(2), fields.Xpix, fields.Ypix, 81, 81);
+                }
+            }
+            if (bewegenmalen != null) {
+                for (int move : bewegenmalen) {
+                    for (Figures figure : figures) {
+                        if (move == i && move > 0 && move < 170 && fields.X == figure.getX() && fields.Y == figure.getY() && figure.getPlayer() != playerturn) {
+                            batch.draw(fields.getTextures().get(2), fields.Xpix, fields.Ypix, 81, 81);
+                        } else if (move == i && move > 0 && move < 170 && fields.X == figure.getX() && fields.Y == figure.getY() && figure.getPlayer() == playerturn) {
+                            batch.draw(fields.getTextures().get(0), fields.Xpix, fields.Ypix, 81, 81);
+                        } else if (move == i && move > 0 && move < 170) {
+                            batch.draw(fields.getTextures().get(1), fields.Xpix, fields.Ypix, 81, 81);
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    
+    /**
+     * Zeichnet die buttons für die Bauphase
+     */
+    public int drawbutton(Buildbuttons buildbuttons, int clickx, int clicky, SpriteBatch batch, Figures statsfigur, int playerturn, Maxlive maxlive) {
+        int buildfigure = -1;
+        for (int j = 0; j < buildbuttons.getButton1().size(); j++) {
+            Button button1 = buildbuttons.getButton1().get(j);
+            Button button2 = buildbuttons.getButton2().get(j);
+            if ((clickx == button2.getX() && clicky == button2.getY()) || (clickx == button1.getX() && clicky == button1.getY())) {
+                batch.draw(button1.getTextureclick(), button1.getXpix(), button1.getYpix(), 55, 55);
+                batch.draw(button2.getTextureclick2(), button2.getXpix(), button2.getYpix(), 55, 55);
+                buildfigure = j;
+                if (j == 0 && Gdx.input.isButtonJustPressed(Input.Buttons.LEFT)) {
+                    statsfigur = new Bauer(playerturn, 0, 0, maxlive.getMaxlivebauer());
+                }
+            } else {
+                batch.draw(button1.getTexture(), button1.getXpix(), button1.getYpix(), 55, 55);
+                batch.draw(button2.getTexture2(), button2.getXpix(), button2.getYpix(), 55, 55);
+            }
+        }
+        return buildfigure;
     }
 
 }
