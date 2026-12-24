@@ -18,6 +18,7 @@ import java.util.ArrayList;
 
 import figures.*;
 
+
 public class main extends ApplicationAdapter {
 
     SpriteBatch batch;
@@ -52,6 +53,7 @@ public class main extends ApplicationAdapter {
     private Socket socket;
     private String sendstring;
     private String becomestring;
+    private final Draw draw = new Draw();
     Texture loading;
     int restartcounter = 1800;
     int ID;
@@ -125,7 +127,7 @@ public class main extends ApplicationAdapter {
                     figures.add(buildfigur);
                     buildfigur = null;
                 }
-                drawstats();
+                draw.drawstats(statsfigur, player1live, player2live, player, batch, figurstats);
                 deletdeadfigurs();
             } else if (!gamestart && !player1win && !player2win) {
 
