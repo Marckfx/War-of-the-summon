@@ -189,7 +189,7 @@ public class main extends ApplicationAdapter {
             figures.remove(deletme);
         }
     }
-    
+
     /**
      * Zeichnet das Feld
      *
@@ -214,7 +214,14 @@ public class main extends ApplicationAdapter {
         } else {
             if (festepos) {
                 assert true;
-            } else {
+            } else if (i <= 13 * 3) {
+                batch.draw(fields.getTextures().get(6), fields.Xpix, fields.Ypix, 81, 81);
+
+            }else if (i >= 13 * 10+1) {
+                batch.draw(fields.getTextures().get(7), fields.Xpix, fields.Ypix, 81, 81);
+            }
+            
+            else{
                 batch.draw(fields.getTextures().get(0), fields.Xpix, fields.Ypix, 81, 81);
             }
         }

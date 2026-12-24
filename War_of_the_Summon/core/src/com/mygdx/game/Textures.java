@@ -73,4 +73,9 @@ public class Textures {
     public final static Texture loading=new Texture("Loading.png");
     public final static Texture spieler1=new Texture("Spieler1.png");
     public final static Texture spieler2=new Texture("Spieler2.png");
+
+    public final static Texture bauzone1=new Texture("Bauzone1.png");
+    public final static Texture bauzone2=new Texture("Bauzone2.png");
+
+
 }

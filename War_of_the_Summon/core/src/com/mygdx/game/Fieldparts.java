@@ -23,6 +23,8 @@ public class Fieldparts {
         textures.add(Textures.action);
         textures.add(Textures.castle1);
         textures.add(Textures.castle2);
+        textures.add(Textures.bauzone1);
+        textures.add(Textures.bauzone2);
     }
 
     public int getX() {
