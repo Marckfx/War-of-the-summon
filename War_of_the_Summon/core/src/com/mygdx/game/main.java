@@ -123,7 +123,6 @@ public class main extends ApplicationAdapter {
                     attackfigure(fields, i);
                 }
                 buildfigure =draw.drawbutton(buildbuttons, clickx, clicky, batch, statsfigur, playerturn, maxlive);
-                //drawbutton();
                 if (buildfigur != null) {
                     figures.add(buildfigur);
                     buildfigur = null;
@@ -190,28 +189,7 @@ public class main extends ApplicationAdapter {
             figures.remove(deletme);
         }
     }
-
-    /**
-     * Zeichnet die buttons für die Bauphase
-     */
-    /*public void drawbutton() {
-        for (int j = 0; j < buildbuttons.getButton1().size(); j++) {
-            Button button1 = buildbuttons.getButton1().get(j);
-            Button button2 = buildbuttons.getButton2().get(j);
-            if ((clickx == button2.getX() && clicky == button2.getY()) || (clickx == button1.getX() && clicky == button1.getY())) {
-                batch.draw(button1.getTextureclick(), button1.getXpix(), button1.getYpix(), 55, 55);
-                batch.draw(button2.getTextureclick2(), button2.getXpix(), button2.getYpix(), 55, 55);
-                buildfigure = j;
-                if (j == 0 && Gdx.input.isButtonJustPressed(Input.Buttons.LEFT)) {
-                    statsfigur = new Bauer(playerturn, 0, 0, maxlive.getMaxlivebauer());
-                }
-            } else {
-                batch.draw(button1.getTexture(), button1.getXpix(), button1.getYpix(), 55, 55);
-                batch.draw(button2.getTexture2(), button2.getXpix(), button2.getYpix(), 55, 55);
-            }
-        }
-    }*/
-
+    
     /**
      * Zeichnet das Feld
      *
