@@ -284,11 +284,13 @@ public class main extends ApplicationAdapter {
                 turnend = true;
             }
         } else if (clickf != null && clickrx > 0 && clickry > 0) {
-            for (int k : attackmalen) {
-                if (k >= 0) {
-                    if (field.getFieldparts().get(k).getX() == clickrx && field.getFieldparts().get(k).getY() == clickry) {
-                        reset = false;
-                        break;
+            if(attackmalen!=null){
+                for (int k : attackmalen) {
+                    if (k >= 0) {
+                        if (field.getFieldparts().get(k).getX() == clickrx && field.getFieldparts().get(k).getY() == clickry) {
+                            reset = false;
+                            break;
+                        }
                     }
                 }
             }
@@ -511,6 +513,7 @@ public class main extends ApplicationAdapter {
             }
             for (Figures figure : figures) {
                 figure.setMoved(false);
+                figure.setAttacked(false);
             }
 
             resetclick();
@@ -536,8 +539,10 @@ public class main extends ApplicationAdapter {
      */
     public void clickhandler() {
         if (Gdx.input.isButtonJustPressed(Input.Buttons.LEFT)) {
+            resetclick();
             clicky = click.clicksx();
             clickx = click.clicksy();
+            
         }
         if (Gdx.input.isButtonJustPressed(Input.Buttons.RIGHT)) {
             clickry = click.clicksx();
