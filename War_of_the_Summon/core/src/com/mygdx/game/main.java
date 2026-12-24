@@ -47,6 +47,7 @@ public class main extends ApplicationAdapter {
     private int[] attackmalen = null;
     private Figures buildfigur;
     private Figures clickf = null;
+    private Figures statsfigur = null;
     private ArrayList<Figures> figures = new ArrayList<>();
     private Socket socket;
     private String sendstring;
@@ -191,27 +192,26 @@ public class main extends ApplicationAdapter {
      * Gibt die Werte der angeklickten Figur aus
      */
     public void drawstats() {
-        if (clickf != null) {
+        if (statsfigur != null) {
 
-
-            if (clickf.getPlayer() == 1) {
+            if (statsfigur.getPlayer() == 1) {
                 figurstats.setColor(Color.GREEN);
             } else {
                 figurstats.setColor(Color.RED);
             }
-            figurstats.draw(batch, "Name: " + clickf.getName(), 1300, 1017);
-            figurstats.draw(batch, "Attacke: " + clickf.getAttack(), 1300, 967);
-            figurstats.draw(batch, "Bewegung: " + clickf.getMove(), 1300, 927);
-            figurstats.draw(batch, "Angriffsreichweite: " + clickf.getAttackrange(), 1300, 887);
-            if (clickf instanceof Feste) {
-                if (clickf.getPlayer() == 1) {
+            figurstats.draw(batch, "Name: " + statsfigur.getName(), 1300, 1017);
+            figurstats.draw(batch, "Attacke: " + statsfigur.getAttack(), 1300, 967);
+            figurstats.draw(batch, "Bewegung: " + statsfigur.getMove(), 1300, 927);
+            figurstats.draw(batch, "Angriffsreichweite: " + statsfigur.getAttackrange(), 1300, 887);
+            if (statsfigur instanceof Feste) {
+                if (statsfigur.getPlayer() == 1) {
                     figurstats.draw(batch, "Leben: " + player1live, 1300, 847);
                 } else {
                     figurstats.draw(batch, "Leben: " + player2live, 1300, 847);
                 }
 
             } else {
-                figurstats.draw(batch, "Leben: " + clickf.getLive(), 1300, 847);
+                figurstats.draw(batch, "Leben: " + statsfigur.getLive(), 1300, 847);
             }
 
         }
@@ -258,6 +258,9 @@ public class main extends ApplicationAdapter {
                 batch.draw(button1.getTextureclick(), button1.getXpix(), button1.getYpix(), 55, 55);
                 batch.draw(button2.getTextureclick2(), button2.getXpix(), button2.getYpix(), 55, 55);
                 buildfigure = j;
+                if (j == 0 && Gdx.input.isButtonJustPressed(Input.Buttons.LEFT)) {
+                    statsfigur = new Bauer(playerturn, 0, 0, maxlive.getMaxlivebauer());
+                }
             } else {
                 batch.draw(button1.getTexture(), button1.getXpix(), button1.getYpix(), 55, 55);
                 batch.draw(button2.getTexture2(), button2.getXpix(), button2.getYpix(), 55, 55);
@@ -402,6 +405,7 @@ public class main extends ApplicationAdapter {
             bewegenmalen = calculate.calculatmove(clickx, clicky, j, figur);
             attackmalen = calculate.calculateattack(clickx, clicky, j, figur);
             clickf = figur;
+            statsfigur = figur;
         } else if (buildfigure >= 0 && clickrx == fields.X && clickry == fields.Y) {
             if (buildfigures(j)) {
                 buildfigure = -1;
@@ -422,6 +426,10 @@ public class main extends ApplicationAdapter {
             }
         }
     }
+
+    
+
+
 
     /**
      * Erzeugt eine neue Figur in der Bauphase
