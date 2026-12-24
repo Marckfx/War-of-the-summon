@@ -116,7 +116,7 @@ public class main extends ApplicationAdapter {
                     draw.drawfield(fields, i, build, playerturn, batch);
                     draw.drawattackandmove(fields, i, attackmalen, bewegenmalen, figures, playerturn, batch);
                     for (Figures figure : figures) {
-                        drawfigures(fields, figure);
+                        draw.drawfigures(fields, figure, clickx, clicky, build, batch);
                         clickfigures(fields, i, figure);
                     }
                     movefigur(fields, i);
@@ -262,25 +262,6 @@ public class main extends ApplicationAdapter {
         }
     }
 
-    /**
-     * Malt die Figur auf das Spielfeld
-     *
-     * @param fields Gibt das Feld die geprüft wir an
-     * @param figur  Gibt die Figur die geprüft wir an
-     */
-    public void drawfigures(Fieldparts fields, Figures figur) {
-        if (fields.X == figur.getX() && fields.Y == figur.getY()) {
-            if (figur instanceof Feste) {
-                if (!build) {
-                    batch.draw(figur.getSpriteclick(), fields.Xpix, fields.Ypix, 81, 81);
-                }
-            } else if (fields.X == clickx && fields.Y == clicky) {
-                batch.draw(figur.getSpriteclick(), fields.Xpix + 13, fields.Ypix + 13, 55, 55);
-            } else {
-                batch.draw(figur.getSprite(), fields.Xpix + 13, fields.Ypix + 13, 55, 55);
-            }
-        }
-    }
 
     /**
      * Überprüft welche Figur an der jeweiligen Position des Klicks ist und wählt diese aus
