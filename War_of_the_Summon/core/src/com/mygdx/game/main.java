@@ -336,65 +336,29 @@ public class main extends ApplicationAdapter {
         }
     }
 
-    /**
-     * Prüft, ob der gewählte Figurtyp auf diesem Feld platziert werden darf, und
-     * bereitet die Figur vor.
-     * 
-     * @param tileIndex Index des Zielfelds in der Feldliste
-     * @return true, wenn eine Figur zur Platzierung vorbereitet wurde
-     */
-    public Figures creatstatsfigure(int tileIndex) {
-        if (Gdx.input.isButtonJustPressed(Input.Buttons.LEFT)) {
-            Gdx.app.log("Buildbutton", "Button " + selectedBuildButtonIndex + " wurde gewählt.");
-            tileIndex = 6;
-            if (selectedBuildButtonIndex == 0) {
-                    return new Bauer(activePlayerId, 0, 0, maxlive.getMaxlivebauer());           
-                
-            } else if (selectedBuildButtonIndex == 1) {
-               
-                    return new Armbrustschuetze(activePlayerId, 0, 0, maxlive.getMaxlivearmbrustschuetze());
-             
-            } else if (selectedBuildButtonIndex == 2) {
-               
-                    return new Drache(activePlayerId, 0, 0, maxlive.getMaxlivedrache());
-                
-            } else if (selectedBuildButtonIndex == 3) {
-                
-                    return new Katapult(activePlayerId, 0, 0, maxlive.getMaxlivekatapult());
-                
-            } else if (selectedBuildButtonIndex == 4) {
-              
-                    return new Oger(activePlayerId, 0, 0, maxlive.getMaxliveoger());
-                
-            } else if (selectedBuildButtonIndex == 5) {
-                    return new Priester(activePlayerId, 0, 0, maxlive.getMaxlivepriester()); 
-            } else if (selectedBuildButtonIndex == 6) {
-
-                    return new Reiter(activePlayerId, 0, 0, maxlive.getMaxlivereiter()); 
-                
-            } else if (selectedBuildButtonIndex == 7) {
-                return new Schildwacht(activePlayerId, 0, 0, maxlive.getMaxliveschildwacht());
-                
-            } else if (selectedBuildButtonIndex == 8) {
-              
-                    return new Turm(activePlayerId, 0, 0, maxlive.getMaxliveturm());
-                
-            } else if (selectedBuildButtonIndex == 9) {
-              
-                    return new Uruk(activePlayerId, 0, 0, maxlive.getMaxliveuruk());
-                
-            } else if (selectedBuildButtonIndex == 10) {
-               
-                    return new Viper(activePlayerId, 0, 0, maxlive.getMaxliveViper());
-                
-            } else if (selectedBuildButtonIndex == 11) {
-               
-                    return new Waechter(activePlayerId, 0, 0, maxlive.getMaxlivewaechter());
-                
-            }
-        }
-        return null;
+   /**
+ * Erzeugt eine Figur für die Stats-Vorschau, ohne sie aufs Brett zu setzen.
+ *
+ * @param buttonIndex Index des angeklickten Figuren-Buttons
+ * @return Vorschaufigur oder null, wenn kein Figuren-Button getroffen wurde
+ */
+private Figures createStatsPreview(int buttonIndex) {
+    switch (buttonIndex) {
+        case 0:  return new Bauer(activePlayerId, 0, 0, maxlive.getMaxlivebauer());
+        case 1:  return new Armbrustschuetze(activePlayerId, 0, 0, maxlive.getMaxlivearmbrustschuetze());
+        case 2:  return new Drache(activePlayerId, 0, 0, maxlive.getMaxlivedrache());
+        case 3:  return new Katapult(activePlayerId, 0, 0, maxlive.getMaxlivekatapult());
+        case 4:  return new Oger(activePlayerId, 0, 0, maxlive.getMaxliveoger());
+        case 5:  return new Priester(activePlayerId, 0, 0, maxlive.getMaxlivepriester());
+        case 6:  return new Reiter(activePlayerId, 0, 0, maxlive.getMaxlivereiter());
+        case 7:  return new Schildwacht(activePlayerId, 0, 0, maxlive.getMaxliveschildwacht());
+        case 8:  return new Turm(activePlayerId, 0, 0, maxlive.getMaxliveturm());
+        case 9:  return new Uruk(activePlayerId, 0, 0, maxlive.getMaxliveuruk());
+        case 10: return new Viper(activePlayerId, 0, 0, maxlive.getMaxliveViper());
+        case 11: return new Waechter(activePlayerId, 0, 0, maxlive.getMaxlivewaechter());
+        default: return null;
     }
+}
 
     /**
      * Prüft, ob der gewählte Figurtyp auf diesem Feld platziert werden darf, und
