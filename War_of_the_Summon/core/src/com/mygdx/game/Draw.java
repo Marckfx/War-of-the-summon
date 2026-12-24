@@ -92,4 +92,42 @@ public class Draw {
         return buildfigure;
     }
 
+     /**
+     * Zeichnet das Feld
+     *
+     * @param fields Gibt das Feld an das geprüft wir
+     * @param i      Gibt die zahl an wo das feld im array liegt
+     */
+    public void drawfield(Fieldparts fields, int i , boolean build, int playerturn, SpriteBatch batch) {
+        if (playerturn == 1) {
+            batch.draw(Textures.spieler1, 1794, 0, 80, 80);
+        } else {
+            batch.draw(Textures.spieler2, 1794, 0, 80, 80);
+        }
+        boolean festepos = i == 6 || i == 7 || i == 8 || i == 163 || i == 162 || i == 164;
+        if (build) {
+            if (festepos) {
+                assert true;
+            } else if (i <= 13 * 3) {
+                batch.draw(fields.getTextures().get(4), fields.Xpix, fields.Ypix, 81, 81);
+            } else if (i >= 13 * 10 + 1) {
+                batch.draw(fields.getTextures().get(5), fields.Xpix, fields.Ypix, 81, 81);
+            }
+        } else {
+            if (festepos) {
+                assert true;
+            } else if (i <= 13 * 3) {
+                batch.draw(fields.getTextures().get(6), fields.Xpix, fields.Ypix, 81, 81);
+
+            }else if (i >= 13 * 10+1) {
+                batch.draw(fields.getTextures().get(7), fields.Xpix, fields.Ypix, 81, 81);
+            }
+            
+            else{
+                batch.draw(fields.getTextures().get(0), fields.Xpix, fields.Ypix, 81, 81);
+            }
+        }
+    }
+
+
 }
