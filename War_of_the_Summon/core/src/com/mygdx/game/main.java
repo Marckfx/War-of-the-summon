@@ -68,7 +68,9 @@ public class main extends ApplicationAdapter {
     private Socket socket;
     private String outgoingMessage;
     private String receivedBoardState;
+    // Zeichenwerkzeuge für Brett, Figuren und Buttons.
     private final Draw draw = new Draw();
+    //Lade-Textur für den Startbildschirm.
     Texture loading;
     // Verbleibende Render-Durchläufe bis zum Schließen nach einem Sieg.
     int framesUntilClose = 1800;
@@ -83,6 +85,9 @@ public class main extends ApplicationAdapter {
     // Schrift für Werteanzeige und Statusmeldungen.
     BitmapFont statsFont ;
 
+    /**
+     * Initialisiert das Spielbrett, die Buttons und die Festungsteile.
+     */
     @Override
     public void create() {
         //connection();
@@ -105,6 +110,9 @@ public class main extends ApplicationAdapter {
         figures.add(castle);
     }
 
+    /**
+     * Hauptschleife: Zeichnet Brett, Figuren, Buttons und Werteanzeige. Prüft Siegbedingungen und Spielerwechsel.
+     */
     @Override
     public void render() {
         ScreenUtils.clear(0, 0, 0, 1);
@@ -187,6 +195,9 @@ public class main extends ApplicationAdapter {
         batch.end();
     }
 
+    /**
+     * Gibt die Zeichenressourcen frei.
+     */
     @Override
     public void dispose() {
         batch.dispose();
