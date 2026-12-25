@@ -69,6 +69,8 @@ public class main extends ApplicationAdapter {
     private Socket socket;
     private String outgoingMessage;
     private String receivedBoardState;
+    // Prüfer für Bauzonen und belegte Felder.
+    private Prüfungen prufungen = new Prüfungen();
     // Zeichenwerkzeuge für Brett, Figuren und Buttons.
     private final Draw draw = new Draw();
     // Lade-Textur für den Startbildschirm.
@@ -349,136 +351,91 @@ private Figures createStatsPreview(int buttonIndex) {
      * @return true, wenn eine Figur zur Platzierung vorbereitet wurde
      */
     public boolean buildfigures(int tileIndex) {
-        if (selectedBuildButtonIndex == 0) {
-            if (safeplace(activePlayerId,tileIndex) == 1) {
-                pendingPlacement = new Bauer(activePlayerId, rightClickX, rightClickY, maxlive.getMaxlivebauer());
-                return true;
-            } else if (safeplace(activePlayerId,tileIndex) == 2) {
-                pendingPlacement = new Bauer(activePlayerId, rightClickX, rightClickY, maxlive.getMaxlivebauer());
-                return true;
+        if (prufungen.safeplace(activePlayerId, tileIndex, figures, field) == 1) {
+            switch (selectedBuildButtonIndex) {
+                case 0:
+                    pendingPlacement = new Bauer(activePlayerId, rightClickX, rightClickY, maxlive.getMaxlivebauer());
+                    return true;
+                case 1:
+                    pendingPlacement = new Armbrustschuetze(activePlayerId, rightClickX, rightClickY, maxlive.getMaxlivearmbrustschuetze());
+                    return true;
+                case 2:
+                    pendingPlacement = new Drache(activePlayerId, rightClickX, rightClickY, maxlive.getMaxlivedrache());
+                    return true;
+                case 3:
+                    pendingPlacement = new Katapult(activePlayerId, rightClickX, rightClickY, maxlive.getMaxlivekatapult());
+                    return true;
+                case 4:
+                    pendingPlacement = new Oger(activePlayerId, rightClickX, rightClickY, maxlive.getMaxliveoger());
+                    return true;
+                case 5:
+                    pendingPlacement = new Priester(activePlayerId, rightClickX, rightClickY, maxlive.getMaxlivepriester());
+                    return true;
+                case 6:
+                    pendingPlacement = new Reiter(activePlayerId, rightClickX, rightClickY, maxlive.getMaxlivereiter());
+                    return true;
+                case 7:
+                    pendingPlacement = new Schildwacht(activePlayerId, rightClickX, rightClickY, maxlive.getMaxliveschildwacht());
+                    return true;
+                case 8:
+                    pendingPlacement = new Turm(activePlayerId, rightClickX, rightClickY, maxlive.getMaxliveturm());
+                    return true;
+                case 9:
+                    pendingPlacement = new Uruk(activePlayerId, rightClickX, rightClickY, maxlive.getMaxliveuruk());
+                    return true;
+                case 10:
+                    pendingPlacement = new Viper(activePlayerId, rightClickX, rightClickY, maxlive.getMaxliveViper());
+                    return true;
+                case 11:
+                    pendingPlacement = new Waechter(activePlayerId, rightClickX, rightClickY, maxlive.getMaxlivewaechter());
+                    return true;
+                default:
+                    return false;
             }
-        } else if (selectedBuildButtonIndex == 1) {
-            if (safeplace(activePlayerId,tileIndex) == 1) {
-                pendingPlacement = new Armbrustschuetze(activePlayerId, rightClickX, rightClickY,
-                        maxlive.getMaxlivearmbrustschuetze());
-                return true;
-            } else if (safeplace(activePlayerId,tileIndex) == 2) {
-                pendingPlacement = new Armbrustschuetze(activePlayerId, rightClickX, rightClickY,
-                        maxlive.getMaxlivearmbrustschuetze());
-                return true;
+        } else if (prufungen.safeplace(activePlayerId, tileIndex, figures, field) == 2) {
+                switch (selectedBuildButtonIndex) {
+                case 0:
+                    pendingPlacement = new Bauer(activePlayerId, rightClickX, rightClickY, maxlive.getMaxlivebauer());
+                    return true;
+                case 1:
+                    pendingPlacement = new Armbrustschuetze(activePlayerId, rightClickX, rightClickY, maxlive.getMaxlivearmbrustschuetze());
+                    return true;
+                case 2:
+                    pendingPlacement = new Drache(activePlayerId, rightClickX, rightClickY, maxlive.getMaxlivedrache());
+                    return true;
+                case 3:
+                    pendingPlacement = new Katapult(activePlayerId, rightClickX, rightClickY, maxlive.getMaxlivekatapult());
+                    return true;
+                case 4:
+                    pendingPlacement = new Oger(activePlayerId, rightClickX, rightClickY, maxlive.getMaxliveoger());
+                    return true;
+                case 5:
+                    pendingPlacement = new Priester(activePlayerId, rightClickX, rightClickY, maxlive.getMaxlivepriester());
+                    return true;
+                case 6:
+                    pendingPlacement = new Reiter(activePlayerId, rightClickX, rightClickY, maxlive.getMaxlivereiter());
+                    return true;
+                case 7:
+                    pendingPlacement = new Schildwacht(activePlayerId, rightClickX, rightClickY, maxlive.getMaxliveschildwacht());
+                    return true;
+                case 8:
+                    pendingPlacement = new Turm(activePlayerId, rightClickX, rightClickY, maxlive.getMaxliveturm());
+                    return true;
+                case 9:
+                    pendingPlacement = new Uruk(activePlayerId, rightClickX, rightClickY, maxlive.getMaxliveuruk());
+                    return true;
+                case 10:
+                    pendingPlacement = new Viper(activePlayerId, rightClickX, rightClickY, maxlive.getMaxliveViper());
+                    return true;
+                case 11:
+                    pendingPlacement = new Waechter(activePlayerId, rightClickX, rightClickY, maxlive.getMaxlivewaechter());
+                    return true;
+                default:
+                    return false;
+            }}else {
+                return false;
             }
-        } else if (selectedBuildButtonIndex == 2) {
-            if (safeplace(activePlayerId,tileIndex) == 1) {
-                pendingPlacement = new Drache(activePlayerId, rightClickX, rightClickY, maxlive.getMaxlivedrache());
-                return true;
-            } else if (safeplace(activePlayerId,tileIndex) == 2) {
-                pendingPlacement = new Drache(activePlayerId, rightClickX, rightClickY, maxlive.getMaxlivedrache());
-                return true;
-            }
-        } else if (selectedBuildButtonIndex == 3) {
-            if (safeplace(activePlayerId,tileIndex) == 1) {
-                pendingPlacement = new Katapult(activePlayerId, rightClickX, rightClickY, maxlive.getMaxlivekatapult());
-                return true;
-            } else if (safeplace(activePlayerId,tileIndex) == 2) {
-                pendingPlacement = new Katapult(activePlayerId, rightClickX, rightClickY, maxlive.getMaxlivekatapult());
-                return true;
-            }
-        } else if (selectedBuildButtonIndex == 4) {
-            if (safeplace(activePlayerId,tileIndex) == 1) {
-                pendingPlacement = new Oger(activePlayerId, rightClickX, rightClickY, maxlive.getMaxliveoger());
-                return true;
-            } else if (safeplace(activePlayerId,tileIndex) == 2) {
-                pendingPlacement = new Oger(activePlayerId, rightClickX, rightClickY, maxlive.getMaxliveoger());
-                return true;
-            }
-        } else if (selectedBuildButtonIndex == 5) {
-            if (safeplace(activePlayerId,tileIndex) == 1) {
-                pendingPlacement = new Priester(activePlayerId, rightClickX, rightClickY, maxlive.getMaxlivepriester());
-                return true;
-            } else if (safeplace(activePlayerId,tileIndex) == 2) {
-                pendingPlacement = new Priester(activePlayerId, rightClickX, rightClickY, maxlive.getMaxlivepriester());
-                return true;
-            }
-        } else if (selectedBuildButtonIndex == 6) {
-            if (safeplace(activePlayerId,tileIndex) == 1) {
-                pendingPlacement = new Reiter(activePlayerId, rightClickX, rightClickY, maxlive.getMaxlivereiter());
-                return true;
-            } else if (safeplace(activePlayerId,tileIndex) == 2) {
-                pendingPlacement = new Reiter(activePlayerId, rightClickX, rightClickY, maxlive.getMaxlivereiter());
-                return true;
-            }
-        } else if (selectedBuildButtonIndex == 7) {
-            if (safeplace(activePlayerId,tileIndex) == 1) {
-                pendingPlacement = new Schildwacht(activePlayerId, rightClickX, rightClickY,
-                        maxlive.getMaxliveschildwacht());
-                return true;
-            } else if (safeplace(activePlayerId,tileIndex) == 2) {
-                pendingPlacement = new Schildwacht(activePlayerId, rightClickX, rightClickY,
-                        maxlive.getMaxliveschildwacht());
-                return true;
-            }
-        } else if (selectedBuildButtonIndex == 8) {
-            if (safeplace(activePlayerId,tileIndex) == 1) {
-                pendingPlacement = new Turm(activePlayerId, rightClickX, rightClickY, maxlive.getMaxliveturm());
-                return true;
-            } else if (safeplace(activePlayerId,tileIndex) == 2) {
-                pendingPlacement = new Turm(activePlayerId, rightClickX, rightClickY, maxlive.getMaxliveturm());
-                return true;
-            }
-        } else if (selectedBuildButtonIndex == 9) {
-            if (safeplace(activePlayerId,tileIndex) == 1) {
-                pendingPlacement = new Uruk(activePlayerId, rightClickX, rightClickY, maxlive.getMaxliveuruk());
-                return true;
-            } else if (safeplace(activePlayerId,tileIndex) == 2) {
-                pendingPlacement = new Uruk(activePlayerId, rightClickX, rightClickY, maxlive.getMaxliveuruk());
-                return true;
-            }
-        } else if (selectedBuildButtonIndex == 10) {
-            if (safeplace(activePlayerId,tileIndex) == 1) {
-                pendingPlacement = new Viper(activePlayerId, rightClickX, rightClickY, maxlive.getMaxliveViper());
-                return true;
-            } else if (safeplace(activePlayerId,tileIndex) == 2) {
-                pendingPlacement = new Viper(activePlayerId, rightClickX, rightClickY, maxlive.getMaxliveViper());
-                return true;
-            }
-        } else if (selectedBuildButtonIndex == 11) {
-            if (safeplace(activePlayerId,tileIndex) == 1) {
-                pendingPlacement = new Waechter(activePlayerId, rightClickX, rightClickY, maxlive.getMaxlivewaechter());
-                return true;
-            } else if (safeplace(activePlayerId,tileIndex) == 2) {
-                pendingPlacement = new Waechter(activePlayerId, rightClickX, rightClickY, maxlive.getMaxlivewaechter());
-                return true;
-            }
-        }
-        return false;
     }
-    /**
-     * Prüft, ob das angeklickte Feld in der eigenen Festungszone liegt.
-     * 
-     * @param activplayer Spieler-ID des aktiven Spielers
-     * @return true, wenn das Feld in der eigenen Festungszone liegt
-     */
-    public int safeplace(int activplayerId, int tileIndex) {
-        if (activePlayerId == 1 && tileIndex <= 39 && tileIndex != 6 && tileIndex != 7 && tileIndex != 8 && isOccupied(tileIndex)) {
-            return 1;
-        } else if (activePlayerId == 2 && tileIndex > 130 && tileIndex != 163 && tileIndex != 162
-                    && tileIndex != 164 && isOccupied(tileIndex)) {
-            return 2;
-        }
-        return 0;
-    }
-
-    /** prüfe ob das feld schon von einer anderen Figur belegt ist  */
-    public boolean isOccupied(int tileIndex) {
-        Fieldparts tile = field.getFieldparts().get(tileIndex);
-        for (Figures figure : figures) {
-            if (figure.getX() == tile.X && figure.getY() == tile.Y) {
-                return false; // Feld ist belegt
-            }
-        }
-        return true; // Feld ist frei
-    }
-
     /**
      * Bewegt die ausgewählte eigene Figur auf das angeklickte Feld, wenn es
      * erreichbar und frei ist.
