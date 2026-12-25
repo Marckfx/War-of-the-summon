@@ -156,7 +156,7 @@ public class main extends ApplicationAdapter {
                 selectedBuildButtonIndex = draw.drawbutton(buildbuttons, leftClickX, leftClickY, batch,
                         displayedStatsFigure, activePlayerId, maxlive);
                 if (Gdx.input.isButtonJustPressed(Input.Buttons.LEFT)) {
-                    displayedStatsFigure = creatstatsfigure(selectedBuildButtonIndex);
+                    displayedStatsFigure = createStatsPreview(selectedBuildButtonIndex);
                 }
                 if (pendingPlacement != null) {
                     figures.add(pendingPlacement);
