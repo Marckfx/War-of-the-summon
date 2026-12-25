@@ -132,27 +132,8 @@ public class main extends ApplicationAdapter {
                  * getsend();
                  * }
                  */
-                player = activePlayerId;
-                if (player == activePlayerId) {
-                    clickhandler();
-                    if (inSetupPhase) {
-                        buildphase();
-                    } else {
-                        gamephase();
-                    }
-                }
-                for (int tileIndex = 1; tileIndex < field.getFieldparts().size(); tileIndex++) {
-                    Fieldparts tile = field.getFieldparts().get(tileIndex);
-                    draw.drawfield(tile, tileIndex, inSetupPhase, activePlayerId, batch);
-                    draw.drawattackandmove(tile, tileIndex, attackTargetIndices, moveTargetIndices, figures,
-                            activePlayerId, batch);
-                    for (Figures figure : figures) {
-                        draw.drawfigures(tile, figure, leftClickX, leftClickY, inSetupPhase, batch);
-                        clickfigures(tile, tileIndex, figure);
-                    }
-                    movefigur(tile, tileIndex);
-                    attackfigure(tile, tileIndex);
-                }
+                playerturn();
+                drawgame();
                 selectedBuildButtonIndex = draw.drawbutton(buildbuttons, leftClickX, leftClickY, batch,
                         displayedStatsFigure, activePlayerId, maxlive);
                 if (Gdx.input.isButtonJustPressed(Input.Buttons.LEFT)) {
@@ -679,4 +660,34 @@ private Figures createStatsPreview(int buttonIndex) {
             }
         }
     }
+    /*Bestimmt, welcher Spieler am Zug ist und ruft die entsprechenden Methoden auf, um Klicks zu verarbeiten und die Spielphase zu bestimmen.
+     */
+    public void playerturn() {
+     player = activePlayerId;
+                if (player == activePlayerId) {
+                    clickhandler();
+                    if (inSetupPhase) {
+                        buildphase();
+                    } else {
+                        gamephase();
+                    }
+                }
+            }
+
+
+            /* Zeichnet das Spiel
+             */
+            public void drawgame() {
+            for (int tileIndex = 1; tileIndex < field.getFieldparts().size(); tileIndex++) {
+                    Fieldparts tile = field.getFieldparts().get(tileIndex);
+                    draw.drawfield(tile, tileIndex, inSetupPhase, activePlayerId, batch);
+                    draw.drawattackandmove(tile, tileIndex, attackTargetIndices, moveTargetIndices, figures,
+                            activePlayerId, batch);
+                    for (Figures figure : figures) {
+                        draw.drawfigures(tile, figure, leftClickX, leftClickY, inSetupPhase, batch);
+                        clickfigures(tile, tileIndex, figure);
+                    }
+                    movefigur(tile, tileIndex);
+                    attackfigure(tile, tileIndex);
+                }}
 }
