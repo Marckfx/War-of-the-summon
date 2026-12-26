@@ -9,6 +9,7 @@ import java.util.ArrayList;
 import button.Button;
 import button.Buildbuttons;
 
+
 public class Draw {
 
     public void drawstats(Figures statsfigur, int player1live, int player2live, int player, SpriteBatch batch, BitmapFont figurstats) {
@@ -148,5 +149,22 @@ public class Draw {
             }
         }
     }
+
+    /* Zeichnet das Spiel
+             */
+            public void drawgame(main main, SpriteBatch batch, Field field, ArrayList<Figures> figures, int leftClickX, int leftClickY, int rightClickX, int rightClickY, boolean inSetupPhase,
+                    int activePlayerId, int[] attackTargetIndices, int[] moveTargetIndices, Figures displayedStatsFigure, Buildbuttons buildbuttons, int selectedBuildButtonIndex) {
+            for (int tileIndex = 1; tileIndex < field.getFieldparts().size(); tileIndex++) {
+                    Fieldparts tile = field.getFieldparts().get(tileIndex);
+                    drawfield(tile, tileIndex, inSetupPhase, activePlayerId, batch);
+                    drawattackandmove(tile, tileIndex, attackTargetIndices, moveTargetIndices, figures,
+                            activePlayerId, batch);
+                    for (Figures figure : figures) {
+                        drawfigures(tile, figure, leftClickX, leftClickY, inSetupPhase, batch);
+                        main.clickfigures(tile, tileIndex, figure);
+                    }
+                    main.movefigur(tile, tileIndex);
+                    main.attackfigure(tile, tileIndex);
+                }}
 
 }

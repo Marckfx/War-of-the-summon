@@ -135,16 +135,23 @@ public class main extends ApplicationAdapter {
                  * }
                  */
                 playerturn();
-                drawgame();
+                draw.drawgame(this, batch, field, figures, leftClickX, leftClickY, rightClickX, rightClickY, inSetupPhase,
+                        activePlayerId, attackTargetIndices, moveTargetIndices, displayedStatsFigure, buildbuttons, selectedBuildButtonIndex);
                 selectedBuildButtonIndex = draw.drawbutton(buildbuttons, leftClickX, leftClickY, batch,
                         displayedStatsFigure, activePlayerId, maxlive);
                 if (Gdx.input.isButtonJustPressed(Input.Buttons.LEFT)) {
-                    displayedStatsFigure = createStatsPreview(selectedBuildButtonIndex);
+                    if(displayedStatsFigure == null) {
+                        displayedStatsFigure = createStatsPreview(selectedBuildButtonIndex);
+                    }
                 }
                 if (pendingPlacement != null) {
                     figures.add(pendingPlacement);
                     pendingPlacement = null;
                 }
+                
+                    draw.drawstats(displayedStatsFigure, player1CastleHealth, player2CastleHealth, player, batch,
+                            statsFont);
+                
                 draw.drawstats(displayedStatsFigure, player1CastleHealth, player2CastleHealth, player, batch,
                         statsFont);
                 deletdeadfigurs();
@@ -644,21 +651,4 @@ private Figures createStatsPreview(int buttonIndex) {
                     }
                 }
             }
-
-
-            /* Zeichnet das Spiel
-             */
-            public void drawgame() {
-            for (int tileIndex = 1; tileIndex < field.getFieldparts().size(); tileIndex++) {
-                    Fieldparts tile = field.getFieldparts().get(tileIndex);
-                    draw.drawfield(tile, tileIndex, inSetupPhase, activePlayerId, batch);
-                    draw.drawattackandmove(tile, tileIndex, attackTargetIndices, moveTargetIndices, figures,
-                            activePlayerId, batch);
-                    for (Figures figure : figures) {
-                        draw.drawfigures(tile, figure, leftClickX, leftClickY, inSetupPhase, batch);
-                        clickfigures(tile, tileIndex, figure);
-                    }
-                    movefigur(tile, tileIndex);
-                    attackfigure(tile, tileIndex);
-                }}
 }
