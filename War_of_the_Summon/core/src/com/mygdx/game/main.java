@@ -24,6 +24,7 @@ public class main extends ApplicationAdapter {
     Maxlive maxlive = new Maxlive();
     Field field = new Field();
     Click click = new Click();
+    Auswahl auswahl = new Auswahl();
     Buildbuttons buildbuttons = new Buildbuttons();
     Calculate calculate = new Calculate();
     // Klickkoordinaten auf dem Brett. -1 bedeutet: kein Klick gespeichert.
@@ -135,12 +136,14 @@ public class main extends ApplicationAdapter {
                  * }
                  */
                 playerturn();
-                draw.drawgame(this, batch, field, figures, leftClickX, leftClickY, rightClickX, rightClickY, inSetupPhase,
-                        activePlayerId, attackTargetIndices, moveTargetIndices, displayedStatsFigure, buildbuttons, selectedBuildButtonIndex);
+                draw.drawgame(this, batch, field, figures, leftClickX, leftClickY, rightClickX, rightClickY,
+                        inSetupPhase,
+                        activePlayerId, attackTargetIndices, moveTargetIndices, displayedStatsFigure, buildbuttons,
+                        selectedBuildButtonIndex);
                 selectedBuildButtonIndex = draw.drawbutton(buildbuttons, leftClickX, leftClickY, batch,
                         displayedStatsFigure, activePlayerId, maxlive);
                 if (Gdx.input.isButtonJustPressed(Input.Buttons.LEFT)) {
-                    if(displayedStatsFigure == null) {
+                    if (displayedStatsFigure == null) {
                         displayedStatsFigure = createStatsPreview(selectedBuildButtonIndex);
                     }
                 }
@@ -148,10 +151,6 @@ public class main extends ApplicationAdapter {
                     figures.add(pendingPlacement);
                     pendingPlacement = null;
                 }
-                
-                    draw.drawstats(displayedStatsFigure, player1CastleHealth, player2CastleHealth, player, batch,
-                            statsFont);
-                
                 draw.drawstats(displayedStatsFigure, player1CastleHealth, player2CastleHealth, player, batch,
                         statsFont);
                 deletdeadfigurs();
@@ -221,75 +220,6 @@ public class main extends ApplicationAdapter {
     }
 
     /**
-     * Liest den übertragenen Brettstand ein und ersetzt die aktuelle Figurenliste.
-     */
-    public void getsend() {
-
-        String boardState = receivedBoardState;
-        String[] figureRecords = boardState.split("/");
-        ArrayList<Figures> receivedFigures = new ArrayList<>();
-        for (String figureRecord : figureRecords) {
-            String[] figureFields = figureRecord.split("#");
-            int ownerId = Integer.parseInt(figureFields[1]);
-            int currentHealth = Integer.parseInt(figureFields[2]);
-            int boardX = Integer.parseInt(figureFields[3]);
-            int boardY = Integer.parseInt(figureFields[4]);
-            getrightfigure(figureFields[0], ownerId, boardX, boardY, currentHealth, receivedFigures);
-        }
-        figures = receivedFigures;
-        newturn = false;
-    }
-
-    /**
-     * Erzeugt anhand des übertragenen Figurentyps eine Figur und fügt sie der
-     * empfangenen Figurenliste hinzu.
-     */
-    public void getrightfigure(String figureType, int ownerId, int boardX, int boardY, int currentHealth,
-            ArrayList<Figures> receivedFigures) {
-        switch (figureType) {
-            case "Bauer":
-                receivedFigures.add(new Bauer(ownerId, boardX, boardY, currentHealth));
-                break;
-            case "Feste":
-                receivedFigures.add(new Feste(ownerId, boardX, boardY, currentHealth));
-                break;
-            case "Armbrustschuetze":
-                receivedFigures.add(new Armbrustschuetze(ownerId, boardX, boardY, currentHealth));
-                break;
-            case "Drache":
-                receivedFigures.add(new Drache(ownerId, boardX, boardY, currentHealth));
-                break;
-            case "Katapult":
-                receivedFigures.add(new Katapult(ownerId, boardX, boardY, currentHealth));
-                break;
-            case "Oger":
-                receivedFigures.add(new Oger(ownerId, boardX, boardY, currentHealth));
-                break;
-            case "Priester":
-                receivedFigures.add(new Priester(ownerId, boardX, boardY, currentHealth));
-                break;
-            case "Reiter":
-                receivedFigures.add(new Reiter(ownerId, boardX, boardY, currentHealth));
-                break;
-            case "Schildwacht":
-                receivedFigures.add(new Schildwacht(ownerId, boardX, boardY, currentHealth));
-                break;
-            case "Turm":
-                receivedFigures.add(new Turm(ownerId, boardX, boardY, currentHealth));
-                break;
-            case "Uruk":
-                receivedFigures.add(new Uruk(ownerId, boardX, boardY, currentHealth));
-                break;
-            case "Viper":
-                receivedFigures.add(new Viper(ownerId, boardX, boardY, currentHealth));
-                break;
-            case "Waechter":
-                receivedFigures.add(new Waechter(ownerId, boardX, boardY, currentHealth));
-                break;
-        }
-    }
-
-    /**
      * Verarbeitet eine Brettauswahl, einen Bauversuch oder das Aufheben der
      * aktuellen Auswahl.
      */
@@ -326,29 +256,42 @@ public class main extends ApplicationAdapter {
         }
     }
 
-   /**
- * Erzeugt eine Figur für die Stats-Vorschau, ohne sie aufs Brett zu setzen.
- *
- * @param buttonIndex Index des angeklickten Figuren-Buttons
- * @return Vorschaufigur oder null, wenn kein Figuren-Button getroffen wurde
- */
-private Figures createStatsPreview(int buttonIndex) {
-    switch (buttonIndex) {
-        case 0:  return new Bauer(activePlayerId, 0, 0, maxlive.getMaxlivebauer());
-        case 1:  return new Armbrustschuetze(activePlayerId, 0, 0, maxlive.getMaxlivearmbrustschuetze());
-        case 2:  return new Drache(activePlayerId, 0, 0, maxlive.getMaxlivedrache());
-        case 3:  return new Katapult(activePlayerId, 0, 0, maxlive.getMaxlivekatapult());
-        case 4:  return new Oger(activePlayerId, 0, 0, maxlive.getMaxliveoger());
-        case 5:  return new Priester(activePlayerId, 0, 0, maxlive.getMaxlivepriester());
-        case 6:  return new Reiter(activePlayerId, 0, 0, maxlive.getMaxlivereiter());
-        case 7:  return new Schildwacht(activePlayerId, 0, 0, maxlive.getMaxliveschildwacht());
-        case 8:  return new Turm(activePlayerId, 0, 0, maxlive.getMaxliveturm());
-        case 9:  return new Uruk(activePlayerId, 0, 0, maxlive.getMaxliveuruk());
-        case 10: return new Viper(activePlayerId, 0, 0, maxlive.getMaxliveViper());
-        case 11: return new Waechter(activePlayerId, 0, 0, maxlive.getMaxlivewaechter());
-        default: return null;
+    /**
+     * Erzeugt eine Figur für die Stats-Vorschau, ohne sie aufs Brett zu setzen.
+     *
+     * @param buttonIndex Index des angeklickten Figuren-Buttons
+     * @return Vorschaufigur oder null, wenn kein Figuren-Button getroffen wurde
+     */
+    private Figures createStatsPreview(int buttonIndex) {
+        switch (buttonIndex) {
+            case 0:
+                return new Bauer(activePlayerId, 0, 0, maxlive.getMaxlivebauer());
+            case 1:
+                return new Armbrustschuetze(activePlayerId, 0, 0, maxlive.getMaxlivearmbrustschuetze());
+            case 2:
+                return new Drache(activePlayerId, 0, 0, maxlive.getMaxlivedrache());
+            case 3:
+                return new Katapult(activePlayerId, 0, 0, maxlive.getMaxlivekatapult());
+            case 4:
+                return new Oger(activePlayerId, 0, 0, maxlive.getMaxliveoger());
+            case 5:
+                return new Priester(activePlayerId, 0, 0, maxlive.getMaxlivepriester());
+            case 6:
+                return new Reiter(activePlayerId, 0, 0, maxlive.getMaxlivereiter());
+            case 7:
+                return new Schildwacht(activePlayerId, 0, 0, maxlive.getMaxliveschildwacht());
+            case 8:
+                return new Turm(activePlayerId, 0, 0, maxlive.getMaxliveturm());
+            case 9:
+                return new Uruk(activePlayerId, 0, 0, maxlive.getMaxliveuruk());
+            case 10:
+                return new Viper(activePlayerId, 0, 0, maxlive.getMaxliveViper());
+            case 11:
+                return new Waechter(activePlayerId, 0, 0, maxlive.getMaxlivewaechter());
+            default:
+                return null;
+        }
     }
-}
 
     /**
      * Prüft, ob der gewählte Figurtyp auf diesem Feld platziert werden darf, und
@@ -359,90 +302,16 @@ private Figures createStatsPreview(int buttonIndex) {
      */
     public boolean buildfigures(int tileIndex) {
         if (prufungen.safeplace(activePlayerId, tileIndex, figures, field) == 1) {
-            switch (selectedBuildButtonIndex) {
-                case 0:
-                    pendingPlacement = new Bauer(activePlayerId, rightClickX, rightClickY, maxlive.getMaxlivebauer());
-                    return true;
-                case 1:
-                    pendingPlacement = new Armbrustschuetze(activePlayerId, rightClickX, rightClickY, maxlive.getMaxlivearmbrustschuetze());
-                    return true;
-                case 2:
-                    pendingPlacement = new Drache(activePlayerId, rightClickX, rightClickY, maxlive.getMaxlivedrache());
-                    return true;
-                case 3:
-                    pendingPlacement = new Katapult(activePlayerId, rightClickX, rightClickY, maxlive.getMaxlivekatapult());
-                    return true;
-                case 4:
-                    pendingPlacement = new Oger(activePlayerId, rightClickX, rightClickY, maxlive.getMaxliveoger());
-                    return true;
-                case 5:
-                    pendingPlacement = new Priester(activePlayerId, rightClickX, rightClickY, maxlive.getMaxlivepriester());
-                    return true;
-                case 6:
-                    pendingPlacement = new Reiter(activePlayerId, rightClickX, rightClickY, maxlive.getMaxlivereiter());
-                    return true;
-                case 7:
-                    pendingPlacement = new Schildwacht(activePlayerId, rightClickX, rightClickY, maxlive.getMaxliveschildwacht());
-                    return true;
-                case 8:
-                    pendingPlacement = new Turm(activePlayerId, rightClickX, rightClickY, maxlive.getMaxliveturm());
-                    return true;
-                case 9:
-                    pendingPlacement = new Uruk(activePlayerId, rightClickX, rightClickY, maxlive.getMaxliveuruk());
-                    return true;
-                case 10:
-                    pendingPlacement = new Viper(activePlayerId, rightClickX, rightClickY, maxlive.getMaxliveViper());
-                    return true;
-                case 11:
-                    pendingPlacement = new Waechter(activePlayerId, rightClickX, rightClickY, maxlive.getMaxlivewaechter());
-                    return true;
-                default:
-                    return false;
-            }
+            pendingPlacement = auswahl.selectBuildFigure(activePlayerId,selectedBuildButtonIndex,rightClickX,rightClickY,maxlive);
+            return true;
         } else if (prufungen.safeplace(activePlayerId, tileIndex, figures, field) == 2) {
-                switch (selectedBuildButtonIndex) {
-                case 0:
-                    pendingPlacement = new Bauer(activePlayerId, rightClickX, rightClickY, maxlive.getMaxlivebauer());
-                    return true;
-                case 1:
-                    pendingPlacement = new Armbrustschuetze(activePlayerId, rightClickX, rightClickY, maxlive.getMaxlivearmbrustschuetze());
-                    return true;
-                case 2:
-                    pendingPlacement = new Drache(activePlayerId, rightClickX, rightClickY, maxlive.getMaxlivedrache());
-                    return true;
-                case 3:
-                    pendingPlacement = new Katapult(activePlayerId, rightClickX, rightClickY, maxlive.getMaxlivekatapult());
-                    return true;
-                case 4:
-                    pendingPlacement = new Oger(activePlayerId, rightClickX, rightClickY, maxlive.getMaxliveoger());
-                    return true;
-                case 5:
-                    pendingPlacement = new Priester(activePlayerId, rightClickX, rightClickY, maxlive.getMaxlivepriester());
-                    return true;
-                case 6:
-                    pendingPlacement = new Reiter(activePlayerId, rightClickX, rightClickY, maxlive.getMaxlivereiter());
-                    return true;
-                case 7:
-                    pendingPlacement = new Schildwacht(activePlayerId, rightClickX, rightClickY, maxlive.getMaxliveschildwacht());
-                    return true;
-                case 8:
-                    pendingPlacement = new Turm(activePlayerId, rightClickX, rightClickY, maxlive.getMaxliveturm());
-                    return true;
-                case 9:
-                    pendingPlacement = new Uruk(activePlayerId, rightClickX, rightClickY, maxlive.getMaxliveuruk());
-                    return true;
-                case 10:
-                    pendingPlacement = new Viper(activePlayerId, rightClickX, rightClickY, maxlive.getMaxliveViper());
-                    return true;
-                case 11:
-                    pendingPlacement = new Waechter(activePlayerId, rightClickX, rightClickY, maxlive.getMaxlivewaechter());
-                    return true;
-                default:
-                    return false;
-            }}else {
-                return false;
-            }
+            pendingPlacement = auswahl.selectBuildFigure(activePlayerId,selectedBuildButtonIndex,rightClickX,rightClickY,maxlive);
+            return true;
+        } else {
+            return false;
+        }
     }
+
     /**
      * Bewegt die ausgewählte eigene Figur auf das angeklickte Feld, wenn es
      * erreichbar und frei ist.
@@ -638,17 +507,20 @@ private Figures createStatsPreview(int buttonIndex) {
             }
         }
     }
-    /*Bestimmt, welcher Spieler am Zug ist und ruft die entsprechenden Methoden auf, um Klicks zu verarbeiten und die Spielphase zu bestimmen.
+
+    /*
+     * Bestimmt, welcher Spieler am Zug ist und ruft die entsprechenden Methoden
+     * auf, um Klicks zu verarbeiten und die Spielphase zu bestimmen.
      */
     public void playerturn() {
-     player = activePlayerId;
-                if (player == activePlayerId) {
-                    clickhandler();
-                    if (inSetupPhase) {
-                        buildphase();
-                    } else {
-                        gamephase();
-                    }
-                }
+        player = activePlayerId;
+        if (player == activePlayerId) {
+            clickhandler();
+            if (inSetupPhase) {
+                buildphase();
+            } else {
+                gamephase();
             }
+        }
+    }
 }
