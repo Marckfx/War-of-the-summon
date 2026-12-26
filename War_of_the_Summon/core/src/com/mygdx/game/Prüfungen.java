@@ -16,10 +16,10 @@ public class Prüfungen {
         * @return 1, wenn das Feld in der Festungszone von Spieler 1 liegt, 2, wenn es in der Festungszone von Spieler 2 liegt, sonst 0
      */
     public int safeplace(int activplayerId, int tileIndex, ArrayList<Figures> figures, Field field) {
-        if (activplayerId == 1 && tileIndex <= 39 && tileIndex != 6 && tileIndex != 7 && tileIndex != 8 && isOccupied(tileIndex, figures, field)) {
+        if (activplayerId == 1 && tileIndex <= 39 && tileIndex != 6 && tileIndex != 7 && tileIndex != 8 && isTileFree(tileIndex, figures, field)) {
             return 1;
         } else if (activplayerId == 2 && tileIndex > 130 && tileIndex != 163 && tileIndex != 162
-                    && tileIndex != 164 && isOccupied(tileIndex, figures, field)) {
+                    && tileIndex != 164 && isTileFree(tileIndex, figures, field)) {
             return 2;
         }
         return 0;
@@ -31,7 +31,7 @@ public class Prüfungen {
         * @param field Das Spielfeld
         * @return true, wenn das Feld frei ist, sonst false
     */
-    public boolean isOccupied(int tileIndex, ArrayList<Figures> figures, Field field) {
+    public boolean isTileFree(int tileIndex, ArrayList<Figures> figures, Field field) {
         Fieldparts tile = field.getFieldparts().get(tileIndex);
         for (Figures figure : figures) {
             if (figure.getX() == tile.X && figure.getY() == tile.Y) {
