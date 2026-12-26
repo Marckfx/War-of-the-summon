@@ -8,10 +8,14 @@ public class Auswahl {
     Prüfungen prufungen = new Prüfungen();
 
     /**
-     * Prüft, ob der gewählte Figurtyp auf diesem Feld platziert werden darf, und
-     * bereitet die Figur vor.
-     * 
- 
+     * Wählt eine Figur zum Bauen aus.
+     *
+     * @param activePlayerId ID des aktiven Spielers
+     * @param selectedBuildButtonIndex Index des ausgewählten Bau-Buttons
+     * @param rightClickX X-Koordinate des Rechtsklicks
+     * @param rightClickY Y-Koordinate des Rechtsklicks
+     * @param maxlive Maximalleben der Figur
+     * @return Die ausgewählte Figur oder null, wenn keine Figur ausgewählt wurde
      */
     public Figures selectBuildFigure(int activePlayerId, int selectedBuildButtonIndex, int rightClickX, int rightClickY, Maxlive maxlive) {
             switch (selectedBuildButtonIndex) {
