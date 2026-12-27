@@ -52,6 +52,43 @@ public class Auswahl {
                     return null;
             }
         } 
+
+        /**
+     * Erzeugt eine Figur für die Stats-Vorschau, ohne sie aufs Brett zu setzen.
+     *
+     * @param buttonIndex Index des angeklickten Figuren-Buttons
+     * @return Vorschaufigur oder null, wenn kein Figuren-Button getroffen wurde
+     */
+    public Figures createStatsPreview(int buttonIndex, int activePlayerId, Maxlive maxlive) {
+        switch (buttonIndex) {
+            case 0:
+                return new Bauer(activePlayerId, 0, 0, maxlive.getMaxlivebauer());
+            case 1:
+                return new Armbrustschuetze(activePlayerId, 0, 0, maxlive.getMaxlivearmbrustschuetze());
+            case 2:
+                return new Drache(activePlayerId, 0, 0, maxlive.getMaxlivedrache());
+            case 3:
+                return new Katapult(activePlayerId, 0, 0, maxlive.getMaxlivekatapult());
+            case 4:
+                return new Oger(activePlayerId, 0, 0, maxlive.getMaxliveoger());
+            case 5:
+                return new Priester(activePlayerId, 0, 0, maxlive.getMaxlivepriester());
+            case 6:
+                return new Reiter(activePlayerId, 0, 0, maxlive.getMaxlivereiter());
+            case 7:
+                return new Schildwacht(activePlayerId, 0, 0, maxlive.getMaxliveschildwacht());
+            case 8:
+                return new Turm(activePlayerId, 0, 0, maxlive.getMaxliveturm());
+            case 9:
+                return new Uruk(activePlayerId, 0, 0, maxlive.getMaxliveuruk());
+            case 10:
+                return new Viper(activePlayerId, 0, 0, maxlive.getMaxliveViper());
+            case 11:
+                return new Waechter(activePlayerId, 0, 0, maxlive.getMaxlivewaechter());
+            default:
+                return null;
+        }
+    }
         }
 
 
