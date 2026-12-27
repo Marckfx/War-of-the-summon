@@ -128,13 +128,9 @@ public class main extends ApplicationAdapter {
         gameStarted = true;
         singup = true;
 
-        if (singup) {
+       
             if (gameStarted && !player1Won && !player2Won) {
-                /*
-                 * if (newturn) {
-                 * getsend();
-                 * }
-                 */
+               
                 playerturn();
                 draw.drawgame(this, batch, field, figures, leftClickX, leftClickY, rightClickX, rightClickY,
                         inSetupPhase,
@@ -167,30 +163,7 @@ public class main extends ApplicationAdapter {
                     System.exit(0);
                 }
             }
-        } else {
-
-            if (!textshown && username == null) {
-                statsFont.draw(batch, "bitte gib dein Usernamen ein und bestätige mit Enter", 350, 750);
-                String input = keyboard.buttonpress();
-                statsFont.draw(batch, input, 450, 550);
-                if (Gdx.input.isKeyJustPressed(Input.Keys.ENTER)) {
-                    username = input;
-                    textshown = true;
-                    keyboard.setX("");
-                    System.out.println(username);
-                }
-            }
-            if (textshown && password == null) {
-                statsFont.draw(batch, "bitte gib dein Passwort ein und bestätige mit enter", 350, 750);
-                String input = keyboard.buttonpress();
-                statsFont.draw(batch, input, 450, 550);
-                if (Gdx.input.isKeyJustPressed(Input.Keys.ENTER) && input.length() > 0) {
-                    password = input;
-                    System.out.println(password);
-                    textshown = false;
-                }
-            }
-        }
+        
         batch.end();
     }
 

@@ -69,4 +69,40 @@ public class Online {
                 break;
         }
     }*/
+                                //Render
+
+
+        // if (singup) {
+         /*
+                 * if (newturn) {
+                 * getsend();
+                 * }
+                 */
+        /*} else {
+
+            if (!textshown && username == null) {
+                statsFont.draw(batch, "bitte gib dein Usernamen ein und bestätige mit Enter", 350, 750);
+                String input = keyboard.buttonpress();
+                statsFont.draw(batch, input, 450, 550);
+                if (Gdx.input.isKeyJustPressed(Input.Keys.ENTER)) {
+                    username = input;
+                    textshown = true;
+                    keyboard.setX("");
+                    System.out.println(username);
+                }
+            }
+            if (textshown && password == null) {
+                statsFont.draw(batch, "bitte gib dein Passwort ein und bestätige mit enter", 350, 750);
+                String input = keyboard.buttonpress();
+                statsFont.draw(batch, input, 450, 550);
+                if (Gdx.input.isKeyJustPressed(Input.Keys.ENTER) && input.length() > 0) {
+                    password = input;
+                    System.out.println(password);
+                    textshown = false;
+                }
+            } 
+        }*/
+
+
+
 }
