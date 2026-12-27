@@ -110,9 +110,9 @@ public class Draw {
             if (festepos) {
                 assert true;
             } else if (i <= 13 * 3) {
-                batch.draw(fields.getTextures().get(4), fields.Xpix, fields.Ypix, 81, 81);
+                batch.draw(fields.getTextures().get(4), fields.Xpix, fields.Ypix, 82, 82);
             } else if (i >= 13 * 10 + 1) {
-                batch.draw(fields.getTextures().get(5), fields.Xpix, fields.Ypix, 81, 81);
+                batch.draw(fields.getTextures().get(5), fields.Xpix, fields.Ypix, 82, 82);
             }
         } else {
             if (festepos) {
