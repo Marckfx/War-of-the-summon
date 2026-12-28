@@ -128,42 +128,41 @@ public class main extends ApplicationAdapter {
         gameStarted = true;
         singup = true;
 
-       
-            if (gameStarted && !player1Won && !player2Won) {
-               
-                playerturn();
-                draw.drawgame(this, batch, field, figures, leftClickX, leftClickY, rightClickX, rightClickY,
-                        inSetupPhase,
-                        activePlayerId, attackTargetIndices, moveTargetIndices, displayedStatsFigure, buildbuttons,
-                        selectedBuildButtonIndex);
-                selectedBuildButtonIndex = draw.drawbutton(buildbuttons, leftClickX, leftClickY, batch,
-                        displayedStatsFigure, activePlayerId, maxlive);
-                if (Gdx.input.isButtonJustPressed(Input.Buttons.LEFT)) {
-                    if (displayedStatsFigure == null) {
-                        displayedStatsFigure = auswahl.createStatsPreview(selectedBuildButtonIndex, activePlayerId, maxlive);
-                    }
-                }
-                if (pendingPlacement != null) {
-                    figures.add(pendingPlacement);
-                    pendingPlacement = null;
-                }
-                draw.drawstats(displayedStatsFigure, player1CastleHealth, player2CastleHealth, player, batch,
-                        statsFont);
-                deletdeadfigurs();
-            } else if (!gameStarted && !player1Won && !player2Won) {
+        if (gameStarted && !player1Won && !player2Won) {
 
-                batch.draw(Textures.loading, 700, 900);
-            }
-            end();
-            if (player2Won || player1Won) {
-                framesUntilClose--;
-                statsFont.draw(batch, "Noch" + Math.round(framesUntilClose / 60f)
-                        + " Sekunden bis das Spiel sich Schließt oder drücke Leertaste", 550, 350);
-                if (framesUntilClose <= 0 || Gdx.input.isKeyJustPressed(Input.Keys.SPACE)) {
-                    System.exit(0);
+            playerturn();
+            draw.drawgame(this, batch, field, figures, leftClickX, leftClickY, click.getRightClickX(), click.getRightClickY(),
+                    inSetupPhase, activePlayerId, attackTargetIndices, moveTargetIndices, displayedStatsFigure, buildbuttons,
+                    selectedBuildButtonIndex);
+            selectedBuildButtonIndex = draw.drawbutton(buildbuttons, leftClickX, leftClickY, batch,
+                    displayedStatsFigure, activePlayerId, maxlive);
+            if (Gdx.input.isButtonJustPressed(Input.Buttons.LEFT)) {
+                if (displayedStatsFigure == null) {
+                    displayedStatsFigure = auswahl.createStatsPreview(selectedBuildButtonIndex, activePlayerId,
+                            maxlive);
                 }
             }
-        
+            if (pendingPlacement != null) {
+                figures.add(pendingPlacement);
+                pendingPlacement = null;
+            }
+            draw.drawstats(displayedStatsFigure, player1CastleHealth, player2CastleHealth, player, batch,
+                    statsFont);
+            deletdeadfigurs();
+        } else if (!gameStarted && !player1Won && !player2Won) {
+
+            batch.draw(Textures.loading, 700, 900);
+        }
+        end();
+        if (player2Won || player1Won) {
+            framesUntilClose--;
+            statsFont.draw(batch, "Noch" + Math.round(framesUntilClose / 60f)
+                    + " Sekunden bis das Spiel sich Schließt oder drücke Leertaste", 550, 350);
+            if (framesUntilClose <= 0 || Gdx.input.isKeyJustPressed(Input.Keys.SPACE)) {
+                System.exit(0);
+            }
+        }
+
         batch.end();
     }
 
@@ -204,18 +203,18 @@ public class main extends ApplicationAdapter {
             attackTargetIndices = calculate.calculateattack(leftClickX, leftClickY, tileIndex, candidate);
             selectedBoardFigure = candidate;
             displayedStatsFigure = candidate;
-        } else if (selectedBuildButtonIndex >= 0 && rightClickX == tile.X && rightClickY == tile.Y) {
+        } else if (selectedBuildButtonIndex >= 0 && click.getRightClickX() == tile.X && click.getRightClickY() == tile.Y) {
             if (buildfigures(tileIndex)) {
                 selectedBuildButtonIndex = -1;
                 resetclick();
                 endTurnRequested = true;
             }
-        } else if (selectedBoardFigure != null && rightClickX > 0 && rightClickY > 0) {
+        } else if (selectedBoardFigure != null && click.getRightClickX() > 0 && click.getRightClickY() > 0) {
             // Nach einem Angriff kann es für die Figur keine Angriffsziele mehr geben.
             if (attackTargetIndices != null) {
                 for (int targetTileIndex : attackTargetIndices) {
                     if (targetTileIndex >= 0) {
-                        if (field.getFieldparts().get(targetTileIndex).getX() == rightClickX
+                        if (field.getFieldparts().get(targetTileIndex).getX() == click.getRightClickX()
                                 && field.getFieldparts().get(targetTileIndex).getY() == rightClickY) {
                             shouldResetSelection = false;
                             break;
@@ -238,7 +237,7 @@ public class main extends ApplicationAdapter {
      */
     public boolean buildfigures(int tileIndex) {
         if (prufungen.safeplace(activePlayerId, tileIndex, figures, field)) {
-            pendingPlacement = auswahl.selectBuildFigure(activePlayerId,selectedBuildButtonIndex,rightClickX,rightClickY,maxlive);
+            pendingPlacement = auswahl.selectBuildFigure(activePlayerId, selectedBuildButtonIndex, click.getRightClickX(), click.getRightClickY(), maxlive);
             return true;
         } else {
             return false;
@@ -251,7 +250,7 @@ public class main extends ApplicationAdapter {
      */
     public void movefigur(Fieldparts tile, int tileIndex) {
         boolean destinationUnoccupied = true;
-        if (tile.X == rightClickX && tile.Y == rightClickY && moveTargetIndices != null
+        if (tile.X == click.getRightClickX() && tile.Y == click.getRightClickY() && moveTargetIndices != null
                 && selectedBoardFigure.getPlayer() == activePlayerId) {
             for (int targetTileIndex : moveTargetIndices) {
                 for (Figures figure : figures) {
@@ -261,8 +260,8 @@ public class main extends ApplicationAdapter {
                     }
                 }
                 if (targetTileIndex == tileIndex && destinationUnoccupied) {
-                    selectedBoardFigure.setX(rightClickX);
-                    selectedBoardFigure.setY(rightClickY);
+                    selectedBoardFigure.setX(click.getRightClickX());
+                    selectedBoardFigure.setY(click.getRightClickY());
                     selectedBoardFigure.setMoved(true);
                     resetclick();
                     break;
@@ -279,7 +278,7 @@ public class main extends ApplicationAdapter {
     public void attackfigure(Fieldparts tile, int tileIndex) {
         boolean targetFound = false;
         Figures defender = null;
-        if (tile.X == rightClickX && tile.Y == rightClickY && attackTargetIndices != null
+        if (tile.X == click.getRightClickX() && tile.Y == click.getRightClickY() && attackTargetIndices != null
                 && selectedBoardFigure.getPlayer() == activePlayerId) {
             for (int targetTileIndex : attackTargetIndices) {
                 for (Figures figure : figures) {
@@ -303,8 +302,8 @@ public class main extends ApplicationAdapter {
                         } else {
                             defender.setX(defender.getX() + 1);
                         }
-                        selectedBoardFigure.setX(rightClickX);
-                        selectedBoardFigure.setY(rightClickY);
+                        selectedBoardFigure.setX(click.getRightClickX());
+                        selectedBoardFigure.setY(click.getRightClickY());
                     }
                     defender.setLive(defender.getLive() - selectedBoardFigure.getAttack());
                     selectedBoardFigure.setMoved(true);
@@ -364,8 +363,7 @@ public class main extends ApplicationAdapter {
     public void resetclick() {
         moveTargetIndices = null;
         attackTargetIndices = null;
-        rightClickX = -1;
-        rightClickY = -1;
+        click.cleanRightClick();
         leftClickX = -1;
         leftClickY = -1;
         selectedBoardFigure = null;
@@ -377,18 +375,30 @@ public class main extends ApplicationAdapter {
      * Brettauswahl.
      */
     public void clickhandler() {
-        if (Gdx.input.isButtonJustPressed(Input.Buttons.LEFT)) {
+        leftClick();
+        rightClick();
+    }
+
+    public void leftClick() {
+
+        if (click.wasleftClick()) {
             resetclick();
             displayedStatsFigure = null;
             leftClickY = click.clicksx();
             leftClickX = click.clicksy();
-
-        }
-        if (Gdx.input.isButtonJustPressed(Input.Buttons.RIGHT)) {
-            rightClickY = click.clicksx();
-            rightClickX = click.clicksy();
         }
     }
+
+    public void rightClick() {
+        if (click.wasrightClick()) {
+            click.captureRightClick();
+        }
+    }
+
+
+    
+
+    
 
     /**
      * Summiert die Lebenspunkte der Festungsteile je Spieler und zeigt bei einem

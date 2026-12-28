@@ -34,8 +34,47 @@ public class Click {
 
         }
 
-       
+        /**
+         * wertet aus, ob die linke Maustaste gedrückt wurde
+         * 
+         * @return true, wenn die linke Maustaste gedrückt wurde, sonst false
+         */
+        public boolean wasleftClick() {
+                if (Gdx.input.isButtonJustPressed(Input.Buttons.LEFT)) {
+                        return true;
+                } else {
+                        return false;
+                }
+        }
 
-       
+        /**
+         * wertet aus, ob die rechte Maustaste gedrückt wurde
+         * 
+         * @return true, wenn die rechte Maustaste gedrückt wurde, sonst false
+         */
+        public boolean wasrightClick() {
+                if (Gdx.input.isButtonJustPressed(Input.Buttons.RIGHT)) {
+                        return true;
+                } else {
+                        return false;
+                }
+        }
 
+        public int getRightClickX() {
+                return rightClickX;
+        }
+
+        public int getRightClickY() {
+                return rightClickY;
+        }
+
+        public void captureRightClick() {
+                rightClickY = clicksx();
+                rightClickX = clicksy();
+        }
+
+        public void cleanRightClick() {
+                rightClickY = -1;
+                rightClickX = -1;
+        }
 }
