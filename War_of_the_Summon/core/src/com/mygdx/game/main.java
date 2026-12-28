@@ -28,8 +28,6 @@ public class main extends ApplicationAdapter {
     Buildbuttons buildbuttons = new Buildbuttons();
     Calculate calculate = new Calculate();
     // Klickkoordinaten auf dem Brett. -1 bedeutet: kein Klick gespeichert.
-    private int leftClickX = -1;
-    private int leftClickY = -1;
 
     // Spieler, der aktuell am Zug ist. Die beiden nächsten Felder zählen die
     // Festungs-Lebenspunkte.
@@ -130,10 +128,10 @@ public class main extends ApplicationAdapter {
         if (gameStarted && !player1Won && !player2Won) {
 
             playerturn();
-            draw.drawgame(this, batch, field, figures, leftClickX, leftClickY, click.getRightClickX(), click.getRightClickY(),
+            draw.drawgame(this, batch, field, figures, click.getLeftClickX(), click.getLeftClickY(), click.getRightClickX(), click.getRightClickY(),
                     inSetupPhase, activePlayerId, attackTargetIndices, moveTargetIndices, displayedStatsFigure, buildbuttons,
                     selectedBuildButtonIndex);
-            selectedBuildButtonIndex = draw.drawbutton(buildbuttons, leftClickX, leftClickY, batch,
+            selectedBuildButtonIndex = draw.drawbutton(buildbuttons, click.getLeftClickX(), click.getLeftClickY(), batch,
                     displayedStatsFigure, activePlayerId, maxlive);
             if (Gdx.input.isButtonJustPressed(Input.Buttons.LEFT)) {
                 if (displayedStatsFigure == null) {
@@ -196,10 +194,10 @@ public class main extends ApplicationAdapter {
      */
     public void clickfigures(Fieldparts tile, int tileIndex, Figures candidate) {
         boolean shouldResetSelection = true;
-        if (candidate.getX() == leftClickX && candidate.getY() == leftClickY && tile.X == leftClickX
-                && tile.Y == leftClickY && moveTargetIndices == null) {
-            moveTargetIndices = calculate.calculatmove(leftClickX, leftClickY, tileIndex, candidate);
-            attackTargetIndices = calculate.calculateattack(leftClickX, leftClickY, tileIndex, candidate);
+        if (candidate.getX() == click.getLeftClickX() && candidate.getY() == click.getLeftClickY() && tile.X == click.getLeftClickX()
+                && tile.Y == click.getLeftClickY() && moveTargetIndices == null) {
+            moveTargetIndices = calculate.calculatmove(click.getLeftClickX(), click.getLeftClickY(), tileIndex, candidate);
+            attackTargetIndices = calculate.calculateattack(click.getLeftClickX(), click.getLeftClickY(), tileIndex, candidate);
             selectedBoardFigure = candidate;
             displayedStatsFigure = candidate;
         } else if (selectedBuildButtonIndex >= 0 && click.getRightClickX() == tile.X && click.getRightClickY() == tile.Y) {
@@ -363,8 +361,7 @@ public class main extends ApplicationAdapter {
         moveTargetIndices = null;
         attackTargetIndices = null;
         click.cleanRightClick();
-        leftClickX = -1;
-        leftClickY = -1;
+        click.cleanLeftClick();
         selectedBoardFigure = null;
 
     }
@@ -375,7 +372,7 @@ public class main extends ApplicationAdapter {
      */
     public void clickhandler() {
         leftClick();
-        rightClick();
+        click.rightClick();
     }
 
     public void leftClick() {
@@ -383,16 +380,10 @@ public class main extends ApplicationAdapter {
         if (click.wasleftClick()) {
             resetclick();
             displayedStatsFigure = null;
-            leftClickY = click.clicksx();
-            leftClickX = click.clicksy();
+            click.captureLeftClick();
         }
     }
 
-    public void rightClick() {
-        if (click.wasrightClick()) {
-            click.captureRightClick();
-        }
-    }
 
 
     

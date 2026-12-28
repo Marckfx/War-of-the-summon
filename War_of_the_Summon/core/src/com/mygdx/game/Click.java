@@ -77,4 +77,35 @@ public class Click {
                 rightClickY = -1;
                 rightClickX = -1;
         }
+
+        public void rightClick() {
+                if (wasrightClick()) {
+                        captureRightClick();
+                }
+        }
+
+        public int getLeftClickX() {
+                return leftClickX;
+        }
+
+        public int getLeftClickY() {
+                return leftClickY;
+        }
+
+        public void captureLeftClick() {
+                leftClickY = clicksx();
+                leftClickX = clicksy();
+        }
+
+        public void cleanLeftClick() {
+                leftClickY = -1;
+                leftClickX = -1;
+        }
+
+        public void leftClick() {
+                if (wasleftClick()) {
+                        captureLeftClick();
+                }
+        }
+
 }
