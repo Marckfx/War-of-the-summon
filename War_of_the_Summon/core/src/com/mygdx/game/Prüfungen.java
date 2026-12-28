@@ -15,14 +15,14 @@ public class Prüfungen {
         * @param field Das Spielfeld
         * @return 1, wenn das Feld in der Festungszone von Spieler 1 liegt, 2, wenn es in der Festungszone von Spieler 2 liegt, sonst 0
      */
-    public int safeplace(int activplayerId, int tileIndex, ArrayList<Figures> figures, Field field) {
+    public boolean safeplace(int activplayerId, int tileIndex, ArrayList<Figures> figures, Field field) {
         if (activplayerId == 1 && tileIndex <= 39 && tileIndex != 6 && tileIndex != 7 && tileIndex != 8 && isTileFree(tileIndex, figures, field)) {
-            return 1;
+            return true;
         } else if (activplayerId == 2 && tileIndex > 130 && tileIndex != 163 && tileIndex != 162
                     && tileIndex != 164 && isTileFree(tileIndex, figures, field)) {
-            return 2;
+            return true;
         }
-        return 0;
+        return false;
     }
 
     /** prüfe ob das feld schon von einer anderen Figur belegt ist.

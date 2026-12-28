@@ -237,10 +237,7 @@ public class main extends ApplicationAdapter {
      * @return true, wenn eine Figur zur Platzierung vorbereitet wurde
      */
     public boolean buildfigures(int tileIndex) {
-        if (prufungen.safeplace(activePlayerId, tileIndex, figures, field) == 1) {
-            pendingPlacement = auswahl.selectBuildFigure(activePlayerId,selectedBuildButtonIndex,rightClickX,rightClickY,maxlive);
-            return true;
-        } else if (prufungen.safeplace(activePlayerId, tileIndex, figures, field) == 2) {
+        if (prufungen.safeplace(activePlayerId, tileIndex, figures, field)) {
             pendingPlacement = auswahl.selectBuildFigure(activePlayerId,selectedBuildButtonIndex,rightClickX,rightClickY,maxlive);
             return true;
         } else {
