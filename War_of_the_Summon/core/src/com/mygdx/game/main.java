@@ -30,8 +30,7 @@ public class main extends ApplicationAdapter {
     // Klickkoordinaten auf dem Brett. -1 bedeutet: kein Klick gespeichert.
     private int leftClickX = -1;
     private int leftClickY = -1;
-    private int rightClickX = -1;
-    private int rightClickY = -1;
+
     // Spieler, der aktuell am Zug ist. Die beiden nächsten Felder zählen die
     // Festungs-Lebenspunkte.
     private int activePlayerId = 1;
@@ -215,7 +214,7 @@ public class main extends ApplicationAdapter {
                 for (int targetTileIndex : attackTargetIndices) {
                     if (targetTileIndex >= 0) {
                         if (field.getFieldparts().get(targetTileIndex).getX() == click.getRightClickX()
-                                && field.getFieldparts().get(targetTileIndex).getY() == rightClickY) {
+                                && field.getFieldparts().get(targetTileIndex).getY() == click.getRightClickY()) {
                             shouldResetSelection = false;
                             break;
                         }
