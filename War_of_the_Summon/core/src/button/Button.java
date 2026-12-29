@@ -1,7 +1,6 @@
 package button;
 
 import com.badlogic.gdx.graphics.Texture;
-import com.mygdx.game.Textures;
 
 public class Button {
     int Xpix;

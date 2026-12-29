@@ -1,18 +1,13 @@
 package com.mygdx.game;
 
 import button.Buildbuttons;
-import button.Button;
 import com.badlogic.gdx.ApplicationAdapter;
 import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.Input;
-import com.badlogic.gdx.graphics.Color;
 import com.badlogic.gdx.graphics.Texture;
 import com.badlogic.gdx.graphics.g2d.BitmapFont;
 import com.badlogic.gdx.graphics.g2d.SpriteBatch;
 import com.badlogic.gdx.utils.ScreenUtils;
-
-import java.io.*;
-import java.net.*;
 import java.util.ArrayList;
 
 import figures.*;
@@ -40,7 +35,6 @@ public class main extends ApplicationAdapter {
     private int setupTurnsCompleted = 0;
     // Im lokalen Modus übernimmt dieser Wert den aktiven Spieler.
     private int player = 0;
-    private boolean newturn = false;
     // Nur während der anfänglichen Aufstellung; die Bauzonen sind davon unabhängig.
     private boolean inSetupPhase = true;
     // Ein erfolgreicher Bauzug fordert den nächsten Spielerwechsel an.
@@ -64,9 +58,6 @@ public class main extends ApplicationAdapter {
     // Figuren auf dem Brett, einschließlich der Festungsteile.
     private ArrayList<Figures> figures = new ArrayList<>();
     // Verbindung und Nachrichten aus dem früheren Netzwerkmodus.
-    private Socket socket;
-    private String outgoingMessage;
-    private String receivedBoardState;
     // Prüfer für Bauzonen und belegte Felder.
     private Prüfungen prufungen = new Prüfungen();
     // Zeichenwerkzeuge für Brett, Figuren und Buttons.
@@ -384,12 +375,6 @@ public class main extends ApplicationAdapter {
         }
     }
 
-
-
-    
-
-    
-
     /**
      * Summiert die Lebenspunkte der Festungsteile je Spieler und zeigt bei einem
      * Sieg den Gewinner an.
@@ -424,7 +409,6 @@ public class main extends ApplicationAdapter {
             if (player2Won) {
                 winTexture = new Texture("Player2win.png");
                 batch.draw(winTexture, 550, 400);
-                outgoingMessage = "win2";
                 if (!sendpoints && player == 2) {
 
                     sendpoints = true;
@@ -432,7 +416,6 @@ public class main extends ApplicationAdapter {
             } else if (player1Won) {
                 winTexture = new Texture("Player2win.png");
                 batch.draw(winTexture, 550, 400);
-                outgoingMessage = "win1";
                 if (!sendpoints && player == 1) {
 
                     sendpoints = true;

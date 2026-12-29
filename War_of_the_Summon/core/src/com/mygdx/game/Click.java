@@ -3,7 +3,6 @@ package com.mygdx.game;
 import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.Input;
 
-import figures.Figures;
 
 public class Click {
         private int mousex = 0;

@@ -10,7 +10,7 @@ public class Fieldparts {
     int Xpix;
     int Ypix;
 
-    ArrayList<Texture> textures = new ArrayList();
+    ArrayList<Texture> textures = new ArrayList<Texture>();
 
     public Fieldparts(int Xpix, int Ypix,int X,int Y) {
         this.X = X;
