@@ -7,7 +7,6 @@ import com.badlogic.gdx.Input;
 import com.badlogic.gdx.graphics.Texture;
 import com.badlogic.gdx.graphics.g2d.BitmapFont;
 import com.badlogic.gdx.graphics.g2d.SpriteBatch;
-import com.badlogic.gdx.utils.ScreenUtils;
 import java.util.ArrayList;
 
 import figures.*;
@@ -105,19 +104,18 @@ public class main extends ApplicationAdapter {
      */
     @Override
     public void render() {
-        ScreenUtils.clear(0, 0, 0, 1);
+
         batch.begin();
-      
         gameStarted = true;
-  
-
         if (gameStarted && !player1Won && !player2Won) {
-
             playerturn();
-            draw.drawgame(this, batch, field, figures, click.getLeftClickX(), click.getLeftClickY(), click.getRightClickX(), click.getRightClickY(),
-                    inSetupPhase, activePlayerId, attackTargetIndices, moveTargetIndices, displayedStatsFigure, buildbuttons,
+            draw.drawgame(this, batch, field, figures, click.getLeftClickX(), click.getLeftClickY(),
+                    click.getRightClickX(), click.getRightClickY(),
+                    inSetupPhase, activePlayerId, attackTargetIndices, moveTargetIndices, displayedStatsFigure,
+                    buildbuttons,
                     selectedBuildButtonIndex);
-            selectedBuildButtonIndex = draw.drawbutton(buildbuttons, click.getLeftClickX(), click.getLeftClickY(), batch,
+            selectedBuildButtonIndex = draw.drawbutton(buildbuttons, click.getLeftClickX(), click.getLeftClickY(),
+                    batch,
                     displayedStatsFigure, activePlayerId, maxlive);
             if (Gdx.input.isButtonJustPressed(Input.Buttons.LEFT)) {
                 if (displayedStatsFigure == null) {
@@ -149,6 +147,19 @@ public class main extends ApplicationAdapter {
         batch.end();
     }
 
+
+
+    /**
+     * Teilt die Bereiche des fenster in 3 Bereiche ein 
+     * 25% für die linke Seite, 50% für die Mitte und 25% für die rechte Seite.
+     * und stellt sie farblich dar. Die linke Seite ist für Spieler1, 
+     * die mittlere Seite für das Spielfeld und die rechte Seite für die Spieler 2.
+     */
+    public void viewpoint(){
+        
+
+
+    }
     /**
      * Gibt die Zeichenressourcen frei.
      */
@@ -180,13 +191,17 @@ public class main extends ApplicationAdapter {
      */
     public void clickfigures(Fieldparts tile, int tileIndex, Figures candidate) {
         boolean shouldResetSelection = true;
-        if (candidate.getX() == click.getLeftClickX() && candidate.getY() == click.getLeftClickY() && tile.X == click.getLeftClickX()
+        if (candidate.getX() == click.getLeftClickX() && candidate.getY() == click.getLeftClickY()
+                && tile.X == click.getLeftClickX()
                 && tile.Y == click.getLeftClickY() && moveTargetIndices == null) {
-            moveTargetIndices = calculate.calculatmove(click.getLeftClickX(), click.getLeftClickY(), tileIndex, candidate);
-            attackTargetIndices = calculate.calculateattack(click.getLeftClickX(), click.getLeftClickY(), tileIndex, candidate);
+            moveTargetIndices = calculate.calculatmove(click.getLeftClickX(), click.getLeftClickY(), tileIndex,
+                    candidate);
+            attackTargetIndices = calculate.calculateattack(click.getLeftClickX(), click.getLeftClickY(), tileIndex,
+                    candidate);
             selectedBoardFigure = candidate;
             displayedStatsFigure = candidate;
-        } else if (selectedBuildButtonIndex >= 0 && click.getRightClickX() == tile.X && click.getRightClickY() == tile.Y) {
+        } else if (selectedBuildButtonIndex >= 0 && click.getRightClickX() == tile.X
+                && click.getRightClickY() == tile.Y) {
             if (buildfigures(tileIndex)) {
                 selectedBuildButtonIndex = -1;
                 resetclick();
@@ -220,7 +235,8 @@ public class main extends ApplicationAdapter {
      */
     public boolean buildfigures(int tileIndex) {
         if (prufungen.safeplace(activePlayerId, tileIndex, figures, field)) {
-            pendingPlacement = auswahl.selectBuildFigure(activePlayerId, selectedBuildButtonIndex, click.getRightClickX(), click.getRightClickY(), maxlive);
+            pendingPlacement = auswahl.selectBuildFigure(activePlayerId, selectedBuildButtonIndex,
+                    click.getRightClickX(), click.getRightClickY(), maxlive);
             return true;
         } else {
             return false;
