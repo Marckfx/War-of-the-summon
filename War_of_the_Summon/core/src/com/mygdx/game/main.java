@@ -68,9 +68,6 @@ public class main extends ApplicationAdapter {
     int framesUntilClose = 1800;
     // Felder des alten Login-Ablaufs; lokales Spiel überspringt ihn.
     int ID;
-    String username = null;
-    String password = null;
-    boolean singup = false;
     boolean textshown = false;
     Keyboard keyboard = new Keyboard();
     String key = "marck1826158128561825621785618";
@@ -110,11 +107,9 @@ public class main extends ApplicationAdapter {
     public void render() {
         ScreenUtils.clear(0, 0, 0, 1);
         batch.begin();
-        if (username != null && password != null && !singup) {
-            // singin();
-        }
+      
         gameStarted = true;
-        singup = true;
+  
 
         if (gameStarted && !player1Won && !player2Won) {
 
