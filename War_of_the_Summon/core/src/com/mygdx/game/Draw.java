@@ -11,6 +11,10 @@ import button.Buildbuttons;
 
 
 public class Draw {
+    BitmapFont font= new BitmapFont();
+    int brettStartX=1;
+    int brettStartY=1;
+    int kachelGroesse=64;
 
     public void drawstats(Figures statsfigur, int player1live, int player2live, int player, SpriteBatch batch, BitmapFont figurstats) {
         if (statsfigur != null) {
@@ -36,7 +40,24 @@ public class Draw {
             }
 
         }
+<<<<<<< Updated upstream
         figurstats.draw(batch, "Du bist Spieler " + player, 1300, 807);
+=======
+        figurstats.draw(batch, "Du bist Spieler " + player, Gdx.graphics.getWidth() / 2, Gdx.graphics.getWidth() / 32);
+        String buchstaben = "ABCDEFGHIJKLM";
+        for (int i = 0; i < buchstaben.length(); i++) {
+            String zeichen = String.valueOf(buchstaben.charAt(i));
+            float x = brettStartX + i * kachelGroesse;
+            float y = brettStartY - kachelGroesse / 3f;
+            font.draw(batch, zeichen, x, y, kachelGroesse,
+                    com.badlogic.gdx.utils.Align.center, false);
+            font.draw(batch, zeichen, 565 + i * 64, 1055);
+            String k = String.valueOf(i + 1);
+            font.draw(batch, k, 501, 230 + i * 64);
+            font.draw(batch, k, 1397, 230 + i * 64);
+        }
+
+>>>>>>> Stashed changes
     }
     
      /**
@@ -99,7 +120,14 @@ public class Draw {
      * @param fields Gibt das Feld an das geprüft wir
      * @param i      Gibt die zahl an wo das feld im array liegt
      */
+<<<<<<< Updated upstream
     public void drawfield(Fieldparts fields, int i , boolean build, int playerturn, SpriteBatch batch) {
+=======
+    public void drawfield(Fieldparts fields, int i, boolean build, int playerturn, SpriteBatch batch
+            ) {
+        int X = ((fields.Xpix / 82 * 64) + (Gdx.graphics.getWidth() / 4) + (Gdx.graphics.getWidth() / 2 / 15));
+        int Y = fields.Ypix / 82 * 64 + 188;
+>>>>>>> Stashed changes
         if (playerturn == 1) {
             batch.draw(Textures.spieler1, 1794, 0, 80, 80);
         } else {
@@ -150,6 +178,7 @@ public class Draw {
         }
     }
 
+<<<<<<< Updated upstream
     /* Zeichnet das Spiel
              */
             public void drawgame(main main, SpriteBatch batch, Field field, ArrayList<Figures> figures, int leftClickX, int leftClickY, int rightClickX, int rightClickY, boolean inSetupPhase,
@@ -166,5 +195,27 @@ public class Draw {
                     main.movefigur(tile, tileIndex);
                     main.attackfigure(tile, tileIndex);
                 }}
+=======
+    /*
+     * Zeichnet das Spiel
+     */
+    public void drawgame(main main, SpriteBatch batch, Field field, ArrayList<Figures> figures, int leftClickX,
+            int leftClickY, int rightClickX, int rightClickY, boolean inSetupPhase,
+            int activePlayerId, int[] attackTargetIndices, int[] moveTargetIndices, Figures displayedStatsFigure,
+            Buildbuttons buildbuttons, int selectedBuildButtonIndex) {
+        for (int tileIndex = 1; tileIndex < field.getFieldparts().size(); tileIndex++) {
+            Fieldparts tile = field.getFieldparts().get(tileIndex);
+            drawfield(tile, tileIndex, inSetupPhase, activePlayerId, batch);
+            drawattackandmove(tile, tileIndex, attackTargetIndices, moveTargetIndices, figures,
+                    activePlayerId, batch);
+            for (Figures figure : figures) {
+                drawfigures(tile, figure, leftClickX, leftClickY, inSetupPhase, batch);
+                main.clickfigures(tile, tileIndex, figure);
+            }
+            main.movefigur(tile, tileIndex);
+            main.attackfigure(tile, tileIndex);
+        }
+    }
+>>>>>>> Stashed changes
 
 }
