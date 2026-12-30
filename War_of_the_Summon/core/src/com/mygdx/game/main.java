@@ -113,7 +113,7 @@ public class main extends ApplicationAdapter {
                     click.getRightClickX(), click.getRightClickY(),
                     inSetupPhase, activePlayerId, attackTargetIndices, moveTargetIndices, displayedStatsFigure,
                     buildbuttons,
-                    selectedBuildButtonIndex);
+                    selectedBuildButtonIndex,statsFont);
             selectedBuildButtonIndex = draw.drawbutton(buildbuttons, click.getLeftClickX(), click.getLeftClickY(),
                     batch,
                     displayedStatsFigure, activePlayerId, maxlive);
