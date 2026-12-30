@@ -21,30 +21,29 @@ public class Draw {
 
     public void drawstats(Figures statsfigur, int player1live, int player2live, int player, SpriteBatch batch,
             BitmapFont figurstats) {
-        if (statsfigur != null) {
+        BitmapFont font = new BitmapFont();
+        font.getData().setScale(1.5f);
+        int zugX = brettStartX() + 5 * KACHELGROESSE;
+        int zugY = BRETT_START_Y - 2 * KACHELGROESSE;
+       if (statsfigur != null) {
+    int textX = brettStartX() + 15 * KACHELGROESSE;
+    int textY = BRETT_START_Y + 13 * KACHELGROESSE - 24;
+    int abstand = 40;
+    boolean spielerEins = statsfigur.getPlayer() == 1;
 
-            if (statsfigur.getPlayer() == 1) {
-                figurstats.setColor(Color.GREEN);
-            } else {
-                figurstats.setColor(Color.RED);
-            }
-            figurstats.draw(batch, "Name: " + statsfigur.getName(), 1300, 1017);
-            figurstats.draw(batch, "Attacke: " + statsfigur.getAttack(), 1300, 967);
-            figurstats.draw(batch, "Bewegung: " + statsfigur.getMove(), 1300, 927);
-            figurstats.draw(batch, "Angriffsreichweite: " + statsfigur.getAttackrange(), 1300, 887);
-            if (statsfigur instanceof Feste) {
-                if (statsfigur.getPlayer() == 1) {
-                    figurstats.draw(batch, "Leben: " + player1live, 1300, 847);
-                } else {
-                    figurstats.draw(batch, "Leben: " + player2live, 1300, 847);
-                }
+    figurstats.setColor(spielerEins ? Color.GREEN : Color.RED);
+    figurstats.draw(batch, "Name: " + statsfigur.getName(), textX, textY);
+    figurstats.draw(batch, "Attacke: " + statsfigur.getAttack(), textX, textY - abstand);
+    figurstats.draw(batch, "Bewegung: " + statsfigur.getMove(), textX, textY - 2 * abstand);
+    figurstats.draw(batch, "Angriffsreichweite: " + statsfigur.getAttackrange(), textX, textY - 3 * abstand);
 
-            } else {
-                figurstats.draw(batch, "Leben: " + statsfigur.getLive(), 1300, 847);
-            }
+    int leben = statsfigur instanceof Feste
+            ? (spielerEins ? player1live : player2live)
+            : statsfigur.getLive();
+    figurstats.draw(batch, "Leben: " + leben, textX, textY - 4 * abstand);
+}
+        font.draw(batch, "Spieler " + player + " ist am Zug", zugX, zugY);
 
-        }
-        figurstats.draw(batch, "Du bist Spieler " + player, Gdx.graphics.getWidth() / 2, Gdx.graphics.getWidth() / 32);
         drawsideline(batch);
     }
 
@@ -117,21 +116,23 @@ public class Draw {
      */
     public int drawbutton(Buildbuttons buildbuttons, int clickx, int clicky, SpriteBatch batch, Figures statsfigur,
             int playerturn, Maxlive maxlive) {
+        int xLinks = brettStartX() - 2 * KACHELGROESSE;
+        int xRechts = brettStartX() + 14 * KACHELGROESSE;
         int buildfigure = -1;
         for (int j = 0; j < buildbuttons.getButton1().size(); j++) {
             Button button1 = buildbuttons.getButton1().get(j);
             Button button2 = buildbuttons.getButton2().get(j);
             if ((clickx == button2.getX() && clicky == button2.getY())
                     || (clickx == button1.getX() && clicky == button1.getY())) {
-                batch.draw(button1.getTextureclick(), Gdx.graphics.getWidth() / 4 - 64, button1.getYpix() + 64, 55, 55);
-                batch.draw(button2.getTextureclick2(), Gdx.graphics.getWidth() / 4 * 3, button2.getYpix() + 64, 55, 55);
+                batch.draw(button1.getTextureclick(), xLinks, button1.getYpix() + 64, 55, 55);
+                batch.draw(button2.getTextureclick2(), xRechts, button2.getYpix() + 64, 55, 55);
                 buildfigure = j;
                 if (j == 0 && Gdx.input.isButtonJustPressed(Input.Buttons.LEFT)) {
                     statsfigur = new Bauer(playerturn, 0, 0, maxlive.getMaxlivebauer());
                 }
             } else {
-                batch.draw(button1.getTexture(), Gdx.graphics.getWidth() / 4 - 64, button1.getYpix() + 64, 55, 55);
-                batch.draw(button2.getTexture2(), Gdx.graphics.getWidth() / 4 * 3, button2.getYpix() + 64, 55, 55);
+                batch.draw(button1.getTexture(), xLinks, button1.getYpix() + 64, 55, 55);
+                batch.draw(button2.getTexture2(), xRechts, button2.getYpix() + 64, 55, 55);
             }
         }
         return buildfigure;
