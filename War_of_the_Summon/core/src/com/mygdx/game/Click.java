@@ -18,7 +18,7 @@ public class Click {
          * @return den X Wert des Mausklicks
          */
         public int clicksx() {
-                mousex = Gdx.input.getX() / 82;
+                mousex = (int)(Gdx.input.getX() * (1920f / Gdx.graphics.getWidth()) / 82);
                 return mousex;
         }
 
@@ -28,7 +28,7 @@ public class Click {
          * @return den Y Wert des Mausklicks
          */
         public int clicksy() {
-                mousey = Math.abs(Gdx.input.getY() - 1080) / 82;
+                mousey = Math.abs((Gdx.graphics.getHeight() - 1 - Gdx.input.getY()) * (1080 / Gdx.graphics.getHeight()) / 82);
                 return mousey;
 
         }
