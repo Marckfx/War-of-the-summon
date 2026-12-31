@@ -20,9 +20,8 @@ public class Draw {
     }
 
     public void drawstats(Figures statsfigur, int player1live, int player2live, int player, SpriteBatch batch,
-            BitmapFont figurstats,BitmapFont font, BitmapFont sidefont) {
-        
-        
+            BitmapFont figurstats, BitmapFont font, BitmapFont sidefont) {
+
         int zugX = brettStartX() + 5 * KACHELGROESSE;
         int zugY = BRETT_START_Y - 2 * KACHELGROESSE;
         if (statsfigur != null) {
@@ -44,12 +43,12 @@ public class Draw {
         }
         font.draw(batch, "Spieler " + player + " ist am Zug", zugX, zugY);
 
-        drawsideline(batch,sidefont);
+        drawsideline(batch, sidefont);
     }
 
     /**
      */
-    public void drawsideline(SpriteBatch batch,BitmapFont font) {
+    public void drawsideline(SpriteBatch batch, BitmapFont font) {
         int brettStartX = brettStartX();
         int brettStartY = BRETT_START_Y;
         int kachelGroesse = KACHELGROESSE;
@@ -121,8 +120,13 @@ public class Draw {
         for (int j = 0; j < buildbuttons.getButton1().size(); j++) {
             Button button1 = buildbuttons.getButton1().get(j);
             Button button2 = buildbuttons.getButton2().get(j);
-            if ((clickx == button2.getX() && clicky == button2.getY())
-                    || (clickx == button1.getX() && clicky == button1.getY())) {
+            int yLinks = button1.getYpix() + 64;
+            int yRechts = button2.getYpix() + 64;
+            boolean linksGetroffen = clickx >= xLinks && clickx < xLinks + 55
+                    && clicky >= yLinks && clicky < yLinks + 55;
+            boolean rechtsGetroffen = clickx >= xRechts && clickx < xRechts + 55
+                    && clicky >= yRechts && clicky < yRechts + 55;
+            if (linksGetroffen || rechtsGetroffen) {
                 batch.draw(button1.getTextureclick(), xLinks, button1.getYpix() + 64, 55, 55);
                 batch.draw(button2.getTextureclick2(), xRechts, button2.getYpix() + 64, 55, 55);
                 buildfigure = j;
@@ -164,14 +168,14 @@ public class Draw {
             if (festepos) {
                 assert true;
             } else if (i <= 13 * 3) {
-                batch.draw(fields.getTextures().get(6), X, Y, 81, 81);
+                batch.draw(fields.getTextures().get(6), X, Y, 64, 64);
 
             } else if (i >= 13 * 10 + 1) {
-                batch.draw(fields.getTextures().get(7), X, Y, 81, 81);
+                batch.draw(fields.getTextures().get(7), X, Y, 64, 64);
             }
 
             else {
-                batch.draw(fields.getTextures().get(0), X, Y, 81, 81);
+                batch.draw(fields.getTextures().get(0), X, Y, 64, 64);
             }
 
         }
@@ -185,15 +189,16 @@ public class Draw {
      */
     public void drawfigures(Fieldparts fields, Figures figur, int clickx, int clicky, boolean build,
             SpriteBatch batch) {
+            float versatz = (KACHELGROESSE - 55) / 2f; // 4,5
         if (fields.X == figur.getX() && fields.Y == figur.getY()) {
             if (figur instanceof Feste) {
                 if (!build) {
-                    batch.draw(figur.getSpriteclick(), fields.Xpix, fields.Ypix, 81, 81);
+                    batch.draw(figur.getSpriteclick(), brettStartX()+(fields.Xpix/82*KACHELGROESSE), BRETT_START_Y+fields.Ypix/82*KACHELGROESSE, 64, 64);
                 }
             } else if (fields.X == clickx && fields.Y == clicky) {
-                batch.draw(figur.getSpriteclick(), fields.Xpix + 13, fields.Ypix + 13, 55, 55);
+                batch.draw(figur.getSpriteclick(), brettStartX()+(fields.Xpix/82*KACHELGROESSE)+versatz, BRETT_START_Y+fields.Ypix/82*KACHELGROESSE+versatz , 55, 55);
             } else {
-                batch.draw(figur.getSprite(), fields.Xpix + 13, fields.Ypix + 13, 55, 55);
+                batch.draw(figur.getSprite(), brettStartX()+(fields.Xpix/82*KACHELGROESSE)+versatz, BRETT_START_Y+fields.Ypix/82*KACHELGROESSE+versatz , 55, 55);
             }
         }
     }

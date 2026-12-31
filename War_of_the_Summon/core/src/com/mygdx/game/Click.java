@@ -3,14 +3,13 @@ package com.mygdx.game;
 import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.Input;
 
-
 public class Click {
-        private int mousex = 0;
-        private int mousey = 0;
         public int leftClickX = -1;
         public int leftClickY = -1;
         public int rightClickX = -1;
         public int rightClickY = -1;
+        private int buttonMausX = -1;
+        private int buttonMausY = -1;
 
         /**
          * Wertet den X Wert des Mausklicks aus
@@ -18,8 +17,15 @@ public class Click {
          * @return den X Wert des Mausklicks
          */
         public int clicksx() {
-                mousex = (int)(Gdx.input.getX() * (1920f / Gdx.graphics.getWidth()) / 82);
-                return mousex;
+                int breite = Gdx.graphics.getWidth();
+                float mausX = Gdx.input.getX() * (1920f / breite);
+                int brettStartX = breite / 4 + breite / 2 / 15; // wie in Draw.java
+                float xAufBrett = mausX - brettStartX;
+
+                if (xAufBrett < 0 || xAufBrett >= 13 * 64) {
+                        return -1;
+                }
+                return (int) (xAufBrett / 64);
         }
 
         /**
@@ -28,9 +34,14 @@ public class Click {
          * @return den Y Wert des Mausklicks
          */
         public int clicksy() {
-                mousey = (int)((Gdx.graphics.getHeight() - 1 - Gdx.input.getY()) * (1080f / Gdx.graphics.getHeight()) / 82);
-                return mousey;
+                int hoehe = Gdx.graphics.getHeight();
+                float mausY = (hoehe - 1 - Gdx.input.getY()) * (1080f / hoehe);
+                float yAufBrett = mausY - 188;
 
+                if (yAufBrett < 0 || yAufBrett >= 13 * 64) {
+                        return -1;
+                }
+                return (int) (yAufBrett / 64);
         }
 
         /**
@@ -68,6 +79,7 @@ public class Click {
         }
 
         public void captureRightClick() {
+       
                 rightClickY = clicksx();
                 rightClickX = clicksy();
         }
@@ -94,11 +106,18 @@ public class Click {
         public void captureLeftClick() {
                 leftClickY = clicksx();
                 leftClickX = clicksy();
+                int breite = Gdx.graphics.getWidth();
+                int hoehe = Gdx.graphics.getHeight();
+                buttonMausX = (int) (Gdx.input.getX() * (1920f / breite));
+                buttonMausY = (int) ((hoehe - 1 - Gdx.input.getY()) * (1080f / hoehe));
+                System.out.println("Button X: " + buttonMausX + ", Y: " + buttonMausY);
         }
 
         public void cleanLeftClick() {
                 leftClickY = -1;
                 leftClickX = -1;
+                buttonMausX = -1;
+                buttonMausY = -1;
         }
 
         public void leftClick() {
@@ -107,4 +126,11 @@ public class Click {
                 }
         }
 
+        public int getButtonMausX() {
+                return buttonMausX;
+        }
+
+        public int getButtonMausY() {
+                return buttonMausY;
+        }
 }

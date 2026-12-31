@@ -109,7 +109,7 @@ public class main extends ApplicationAdapter {
      */
     @Override
     public void render() {
-
+        com.badlogic.gdx.utils.ScreenUtils.clear(0, 0, 0, 1);
         batch.begin();
         gameStarted = true;
         if (gameStarted && !player1Won && !player2Won) {
@@ -119,7 +119,7 @@ public class main extends ApplicationAdapter {
                     inSetupPhase, activePlayerId, attackTargetIndices, moveTargetIndices, displayedStatsFigure,
                     buildbuttons,
                     selectedBuildButtonIndex);
-            selectedBuildButtonIndex = draw.drawbutton(buildbuttons, click.getLeftClickX(), click.getLeftClickY(),
+            selectedBuildButtonIndex = draw.drawbutton(buildbuttons, click.getButtonMausX(), click.getButtonMausY(),
                     batch,
                     displayedStatsFigure, activePlayerId, maxlive);
             if (Gdx.input.isButtonJustPressed(Input.Buttons.LEFT)) {
