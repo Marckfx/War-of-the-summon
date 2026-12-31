@@ -72,6 +72,8 @@ public class main extends ApplicationAdapter {
     String key = "marck1826158128561825621785618";
     // Schrift für Werteanzeige und Statusmeldungen.
     BitmapFont statsFont;
+    BitmapFont fontplayerturn;
+    BitmapFont fontside;
 
     /**
      * Initialisiert das Spielbrett, die Buttons und die Festungsteile.
@@ -79,6 +81,9 @@ public class main extends ApplicationAdapter {
     @Override
     public void create() {
         // connection();
+        fontplayerturn = new BitmapFont();
+        fontplayerturn.getData().setScale(1.5f);
+        fontside= new BitmapFont();
         batch = new SpriteBatch();
         statsFont = new BitmapFont();
         statsFont.getData().scale(1.3f);
@@ -128,7 +133,7 @@ public class main extends ApplicationAdapter {
                 pendingPlacement = null;
             }
             draw.drawstats(displayedStatsFigure, player1CastleHealth, player2CastleHealth, player, batch,
-                    statsFont);
+                    statsFont,fontplayerturn,fontside);
             deletdeadfigurs();
         } else if (!gameStarted && !player1Won && !player2Won) {
 

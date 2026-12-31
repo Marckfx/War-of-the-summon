@@ -20,37 +20,36 @@ public class Draw {
     }
 
     public void drawstats(Figures statsfigur, int player1live, int player2live, int player, SpriteBatch batch,
-            BitmapFont figurstats) {
-        BitmapFont font = new BitmapFont();
-        font.getData().setScale(1.5f);
+            BitmapFont figurstats,BitmapFont font, BitmapFont sidefont) {
+        
+        
         int zugX = brettStartX() + 5 * KACHELGROESSE;
         int zugY = BRETT_START_Y - 2 * KACHELGROESSE;
-       if (statsfigur != null) {
-    int textX = brettStartX() + 15 * KACHELGROESSE;
-    int textY = BRETT_START_Y + 13 * KACHELGROESSE - 24;
-    int abstand = 40;
-    boolean spielerEins = statsfigur.getPlayer() == 1;
+        if (statsfigur != null) {
+            int textX = brettStartX() + 15 * KACHELGROESSE;
+            int textY = BRETT_START_Y + 13 * KACHELGROESSE - 24;
+            int abstand = 40;
+            boolean spielerEins = statsfigur.getPlayer() == 1;
 
-    figurstats.setColor(spielerEins ? Color.GREEN : Color.RED);
-    figurstats.draw(batch, "Name: " + statsfigur.getName(), textX, textY);
-    figurstats.draw(batch, "Attacke: " + statsfigur.getAttack(), textX, textY - abstand);
-    figurstats.draw(batch, "Bewegung: " + statsfigur.getMove(), textX, textY - 2 * abstand);
-    figurstats.draw(batch, "Angriffsreichweite: " + statsfigur.getAttackrange(), textX, textY - 3 * abstand);
+            figurstats.setColor(spielerEins ? Color.GREEN : Color.RED);
+            figurstats.draw(batch, "Name: " + statsfigur.getName(), textX, textY);
+            figurstats.draw(batch, "Attacke: " + statsfigur.getAttack(), textX, textY - abstand);
+            figurstats.draw(batch, "Bewegung: " + statsfigur.getMove(), textX, textY - 2 * abstand);
+            figurstats.draw(batch, "Angriffsreichweite: " + statsfigur.getAttackrange(), textX, textY - 3 * abstand);
 
-    int leben = statsfigur instanceof Feste
-            ? (spielerEins ? player1live : player2live)
-            : statsfigur.getLive();
-    figurstats.draw(batch, "Leben: " + leben, textX, textY - 4 * abstand);
-}
+            int leben = statsfigur instanceof Feste
+                    ? (spielerEins ? player1live : player2live)
+                    : statsfigur.getLive();
+            figurstats.draw(batch, "Leben: " + leben, textX, textY - 4 * abstand);
+        }
         font.draw(batch, "Spieler " + player + " ist am Zug", zugX, zugY);
 
-        drawsideline(batch);
+        drawsideline(batch,sidefont);
     }
 
     /**
      */
-    public void drawsideline(SpriteBatch batch) {
-        BitmapFont font = new BitmapFont();
+    public void drawsideline(SpriteBatch batch,BitmapFont font) {
         int brettStartX = brettStartX();
         int brettStartY = BRETT_START_Y;
         int kachelGroesse = KACHELGROESSE;
