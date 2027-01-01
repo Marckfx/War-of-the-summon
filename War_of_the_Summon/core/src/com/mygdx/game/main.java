@@ -151,27 +151,6 @@ public class main extends ApplicationAdapter {
         batch.end();
     }
 
-
-
-    /**
-     * Teilt die Bereiche des fenster in 3 Bereiche ein 
-     * 25% für die linke Seite, 50% für die Mitte und 25% für die rechte Seite.
-     * und stellt sie farblich dar. Die linke Seite ist für Spieler1, 
-     * die mittlere Seite für das Spielfeld und die rechte Seite für die Spieler 2.
-     */
-    public void viewpoint(){
-        
-
-
-    }
-    /**
-     * Gibt die Zeichenressourcen frei.
-     */
-    @Override
-    public void dispose() {
-        batch.dispose();
-    }
-
     /**
      * Entfernt pro Aufruf höchstens eine besiegte Einheit. Festungsteile bleiben
      * für die Siegprüfung erhalten.

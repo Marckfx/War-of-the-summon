@@ -3,7 +3,6 @@ package com.mygdx.game;
 
 import java.util.ArrayList;
 
-import com.badlogic.gdx.Gdx;
 
 
 public class Field {
