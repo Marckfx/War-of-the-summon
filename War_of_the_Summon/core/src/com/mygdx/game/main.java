@@ -119,13 +119,12 @@ public class main extends ApplicationAdapter {
                     inSetupPhase, activePlayerId, attackTargetIndices, moveTargetIndices, displayedStatsFigure,
                     buildbuttons,
                     selectedBuildButtonIndex);
-            selectedBuildButtonIndex = draw.drawbutton(buildbuttons, click.getButtonMausX(), click.getButtonMausY(),
-                    batch,
-                    displayedStatsFigure, activePlayerId, maxlive);
+                    int buttontreffer=draw.drawbutton(buildbuttons, click.getButtonMausX(), click.getButtonMausY(),batch,displayedStatsFigure, activePlayerId, maxlive);
+                    int seite = draw.buttonSide(click.getButtonMausX(), click.getButtonMausY(), buildbuttons);
+                    selectedBuildButtonIndex = seite == activePlayerId ? buttontreffer : -1;
             if (Gdx.input.isButtonJustPressed(Input.Buttons.LEFT)) {
                 if (displayedStatsFigure == null) {
-                    displayedStatsFigure = auswahl.createStatsPreview(selectedBuildButtonIndex, activePlayerId,
-                            maxlive);
+                    displayedStatsFigure = auswahl.createStatsPreview(buttontreffer, seite, maxlive);
                 }
             }
             if (pendingPlacement != null) {

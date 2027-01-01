@@ -103,7 +103,7 @@ public class Draw {
                                 && fields.Y == figure.getY() && figure.getPlayer() == playerturn) {
                             batch.draw(fields.getTextures().get(0), X, Y, 64, 64);
                         } else if (move == i && move > 0 && move < 170) {
-                            batch.draw(fields.getTextures().get(1), X,Y, 64, 64);
+                            batch.draw(fields.getTextures().get(1), X, Y, 64, 64);
                         }
                     }
                 }
@@ -129,8 +129,13 @@ public class Draw {
             boolean rechtsGetroffen = clickx >= xRechts && clickx < xRechts + 55
                     && clicky >= yRechts && clicky < yRechts + 55;
             if (linksGetroffen || rechtsGetroffen) {
-                batch.draw(button1.getTextureclick(), xLinks, button1.getYpix() + 64, 55, 55);
-                batch.draw(button2.getTextureclick2(), xRechts, button2.getYpix() + 64, 55, 55);
+                if (linksGetroffen) {
+                    batch.draw(button1.getTextureclick(), xLinks, button1.getYpix() + 64, 55, 55);
+                    batch.draw(button2.getTexture2(), xRechts, button2.getYpix() + 64, 55, 55);
+                } else {
+                    batch.draw(button2.getTextureclick2(), xRechts, button2.getYpix() + 64, 55, 55);
+                    batch.draw(button1.getTexture(), xLinks, button1.getYpix() + 64, 55, 55);
+                }
                 buildfigure = j;
                 if (j == 0 && Gdx.input.isButtonJustPressed(Input.Buttons.LEFT)) {
                     statsfigur = new Bauer(playerturn, 0, 0, maxlive.getMaxlivebauer());
@@ -143,6 +148,29 @@ public class Draw {
         return buildfigure;
     }
 
+    public int buttonSide(int clickx, int clicky, Buildbuttons buildbuttons) {
+        int xLinks = brettStartX() - 2 * KACHELGROESSE;
+        int xRechts = brettStartX() + 14 * KACHELGROESSE;
+        for (int j = 0; j < buildbuttons.getButton1().size(); j++) {
+            Button button1 = buildbuttons.getButton1().get(j);
+            Button button2 = buildbuttons.getButton2().get(j);
+            int yLinks = button1.getYpix() + 64;
+            int yRechts = button2.getYpix() + 64;
+
+            boolean linksGetroffen = clickx >= xLinks && clickx < xLinks + 55
+                    && clicky >= yLinks && clicky < yLinks + 55;
+            boolean rechtsGetroffen = clickx >= xRechts && clickx < xRechts + 55
+                    && clicky >= yRechts && clicky < yRechts + 55;
+            if (linksGetroffen) {
+                return 1;
+            } else if (rechtsGetroffen) {
+                return 2;
+            } 
+        }
+        return 0;
+
+    }
+
     /**
      * Zeichnet das Feld
      *
@@ -153,9 +181,11 @@ public class Draw {
         int X = ((fields.Xpix / 82 * 64) + (Gdx.graphics.getWidth() / 4) + (Gdx.graphics.getWidth() / 2 / 15));
         int Y = fields.Ypix / 82 * 64 + 188;
         if (playerturn == 1) {
-            batch.draw(Textures.spieler1, brettStartX() + 10* KACHELGROESSE, (int)(BRETT_START_Y  -2.5f*KACHELGROESSE) , 64, 64);
+            batch.draw(Textures.spieler1, brettStartX() + 10 * KACHELGROESSE,
+                    (int) (BRETT_START_Y - 2.5f * KACHELGROESSE), 64, 64);
         } else {
-            batch.draw(Textures.spieler2, brettStartX() + 10* KACHELGROESSE, (int)(BRETT_START_Y  -2.5f*KACHELGROESSE), 64, 64);
+            batch.draw(Textures.spieler2, brettStartX() + 10 * KACHELGROESSE,
+                    (int) (BRETT_START_Y - 2.5f * KACHELGROESSE), 64, 64);
         }
         boolean festepos = i == 6 || i == 7 || i == 8 || i == 163 || i == 162 || i == 164;
         if (build) {
