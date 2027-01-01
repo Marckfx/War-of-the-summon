@@ -25,10 +25,11 @@ public class Draw {
         int zugX = brettStartX() + 5 * KACHELGROESSE;
         int zugY = BRETT_START_Y - 2 * KACHELGROESSE;
         if (statsfigur != null) {
-            int textX = brettStartX() + 15 * KACHELGROESSE;
+            boolean spielerEins = statsfigur.getPlayer() == 1;
+            int textX = spielerEins ? 32 : brettStartX() + 15 * KACHELGROESSE;
             int textY = BRETT_START_Y + 13 * KACHELGROESSE - 24;
             int abstand = 40;
-            boolean spielerEins = statsfigur.getPlayer() == 1;
+           
 
             figurstats.setColor(spielerEins ? Color.GREEN : Color.RED);
             figurstats.draw(batch, "Name: " + statsfigur.getName(), textX, textY);
