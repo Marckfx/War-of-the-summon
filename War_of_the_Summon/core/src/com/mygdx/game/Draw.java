@@ -84,11 +84,13 @@ public class Draw {
      */
     public void drawattackandmove(Fieldparts fields, int i, int[] attackmalen, int[] bewegenmalen,
             ArrayList<Figures> figures, int playerturn, SpriteBatch batch) {
+        int X = ((fields.Xpix / 82 * 64) + (Gdx.graphics.getWidth() / 4) + (Gdx.graphics.getWidth() / 2 / 15));
+        int Y = fields.Ypix / 82 * 64 + 188;
 
         if (attackmalen != null) {
             for (int attack : attackmalen) {
                 if (attack == i && attack > 0 && attack < 170) {
-                    batch.draw(fields.getTextures().get(2), fields.Xpix, fields.Ypix, 81, 81);
+                    batch.draw(fields.getTextures().get(2), X, Y, 64, 64);
                 }
             }
             if (bewegenmalen != null) {
@@ -96,12 +98,12 @@ public class Draw {
                     for (Figures figure : figures) {
                         if (move == i && move > 0 && move < 170 && fields.X == figure.getX()
                                 && fields.Y == figure.getY() && figure.getPlayer() != playerturn) {
-                            batch.draw(fields.getTextures().get(2), fields.Xpix, fields.Ypix, 81, 81);
+                            batch.draw(fields.getTextures().get(2), X, Y, 64, 64);
                         } else if (move == i && move > 0 && move < 170 && fields.X == figure.getX()
                                 && fields.Y == figure.getY() && figure.getPlayer() == playerturn) {
-                            batch.draw(fields.getTextures().get(0), fields.Xpix, fields.Ypix, 81, 81);
+                            batch.draw(fields.getTextures().get(0), X, Y, 64, 64);
                         } else if (move == i && move > 0 && move < 170) {
-                            batch.draw(fields.getTextures().get(1), fields.Xpix, fields.Ypix, 81, 81);
+                            batch.draw(fields.getTextures().get(1), X,Y, 64, 64);
                         }
                     }
                 }
@@ -189,16 +191,19 @@ public class Draw {
      */
     public void drawfigures(Fieldparts fields, Figures figur, int clickx, int clicky, boolean build,
             SpriteBatch batch) {
-            float versatz = (KACHELGROESSE - 55) / 2f; // 4,5
+        float versatz = (KACHELGROESSE - 55) / 2f; // 4,5
         if (fields.X == figur.getX() && fields.Y == figur.getY()) {
             if (figur instanceof Feste) {
                 if (!build) {
-                    batch.draw(figur.getSpriteclick(), brettStartX()+(fields.Xpix/82*KACHELGROESSE), BRETT_START_Y+fields.Ypix/82*KACHELGROESSE, 64, 64);
+                    batch.draw(figur.getSpriteclick(), brettStartX() + (fields.Xpix / 82 * KACHELGROESSE),
+                            BRETT_START_Y + fields.Ypix / 82 * KACHELGROESSE, 64, 64);
                 }
             } else if (fields.X == clickx && fields.Y == clicky) {
-                batch.draw(figur.getSpriteclick(), brettStartX()+(fields.Xpix/82*KACHELGROESSE)+versatz, BRETT_START_Y+fields.Ypix/82*KACHELGROESSE+versatz , 55, 55);
+                batch.draw(figur.getSpriteclick(), brettStartX() + (fields.Xpix / 82 * KACHELGROESSE) + versatz,
+                        BRETT_START_Y + fields.Ypix / 82 * KACHELGROESSE + versatz, 55, 55);
             } else {
-                batch.draw(figur.getSprite(), brettStartX()+(fields.Xpix/82*KACHELGROESSE)+versatz, BRETT_START_Y+fields.Ypix/82*KACHELGROESSE+versatz , 55, 55);
+                batch.draw(figur.getSprite(), brettStartX() + (fields.Xpix / 82 * KACHELGROESSE) + versatz,
+                        BRETT_START_Y + fields.Ypix / 82 * KACHELGROESSE + versatz, 55, 55);
             }
         }
     }
