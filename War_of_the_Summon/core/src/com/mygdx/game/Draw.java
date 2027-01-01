@@ -153,9 +153,9 @@ public class Draw {
         int X = ((fields.Xpix / 82 * 64) + (Gdx.graphics.getWidth() / 4) + (Gdx.graphics.getWidth() / 2 / 15));
         int Y = fields.Ypix / 82 * 64 + 188;
         if (playerturn == 1) {
-            batch.draw(Textures.spieler1, Gdx.graphics.getWidth() / 2 + 320, Gdx.graphics.getHeight() / 32, 64, 64);
+            batch.draw(Textures.spieler1, brettStartX() + 10* KACHELGROESSE, Gdx.graphics.getHeight() / 32, 64, 64);
         } else {
-            batch.draw(Textures.spieler2, Gdx.graphics.getWidth() / 2 + 320, Gdx.graphics.getHeight() / 32, 64, 64);
+            batch.draw(Textures.spieler2, brettStartX() + 10* KACHELGROESSE, Gdx.graphics.getHeight() / 32, 64, 64);
         }
         boolean festepos = i == 6 || i == 7 || i == 8 || i == 163 || i == 162 || i == 164;
         if (build) {
