@@ -1,9 +1,9 @@
 package figures;
 
-import com.badlogic.gdx.graphics.Texture;
+import com.mygdx.game.Textures;
 
 public class Feste extends Figures {
     public Feste(int player, int x, int y, int live) {
-        super("Feste",player, x, y, 40, live, 0, 0, 0, new Texture("Feldanfeste1.png"), new Texture("Feldanfeste2.png"), new Texture("Feldanfeste1.png"), new Texture("Feldanfeste2.png"), 0, false, false);
+        super("Feste",player, x, y, 40, live, 0, 0, 0, Textures.castle1, Textures.castle2, Textures.castle1, Textures.castle2, 0, false, false);
     }
 }

@@ -21,6 +21,8 @@ public class main extends ApplicationAdapter {
     SpriteBatch batch;
     ShapeRenderer shapeRenderer;
     Texture loading;
+    Texture winTexture1;
+    Texture winTexture2;
     BitmapFont statsFont;
     BitmapFont fontplayerturn;
     BitmapFont fontside;
@@ -67,6 +69,8 @@ public class main extends ApplicationAdapter {
     @Override
     public void create() {
         // connection();
+        winTexture1 = new Texture("Player2win.png");
+        winTexture2 = new Texture("Player1win.png");
         shapeRenderer = new ShapeRenderer();
         fontplayerturn = new BitmapFont();
         fontplayerturn.getData().setScale(1.5f);
@@ -138,6 +142,20 @@ public class main extends ApplicationAdapter {
         }
 
         batch.end();
+    }
+
+    /**
+     * Gibt Ressourcen frei, wenn das Spiel beendet wird.
+     */
+    @Override
+    public void dispose() {
+        batch.dispose();
+        statsFont.dispose();
+        fontplayerturn.dispose();
+        fontside.dispose();
+        shapeRenderer.dispose();
+        winTexture1.dispose();
+        winTexture2.dispose();
     }
 
     
@@ -374,7 +392,6 @@ public class main extends ApplicationAdapter {
      * Sieg den Gewinner an.
      */
     public void end() {
-        Texture winTexture;
         if (figures != null) {
             player1CastleHealth = 0;
             player2CastleHealth = 0;
@@ -401,13 +418,9 @@ public class main extends ApplicationAdapter {
             figures = null;
             field = null;
             if (player2Won) {
-                winTexture = new Texture("Player2win.png");
-                batch.draw(winTexture, 550, 400);
-             
+                batch.draw(winTexture1, 550, 400);
             } else if (player1Won) {
-                winTexture = new Texture("Player1win.png");
-                batch.draw(winTexture, 550, 400);
-               
+                batch.draw(winTexture2, 550, 400);
             }
         }
     }

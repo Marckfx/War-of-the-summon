@@ -146,8 +146,8 @@ public class Draw {
      */
     public int drawbutton(Buildbuttons buildbuttons, int clickx, int clicky, SpriteBatch batch, Figures statsfigur,
             int playerturn, Maxlive maxlive) {
-        int xLinks = brettStartX() - (int)(2.5f * KACHELGROESSE);
-        int xRechts = brettStartX() + (int)(14.5f * KACHELGROESSE);
+        int xLinks = brettStartX() - (int)(2f * KACHELGROESSE);
+        int xRechts = brettStartX() + (int)(14f * KACHELGROESSE);
         int buildfigure = -1;
         for (int j = 0; j < buildbuttons.getButton1().size(); j++) {
             Button button1 = buildbuttons.getButton1().get(j);
@@ -167,9 +167,6 @@ public class Draw {
                     batch.draw(button1.getTexture(), xLinks, button1.getYpix() + 64, 55, 55);
                 }
                 buildfigure = j;
-                if (j == 0 && Gdx.input.isButtonJustPressed(Input.Buttons.LEFT)) {
-                    statsfigur = new Bauer(playerturn, 0, 0, maxlive.getMaxlivebauer());
-                }
             } else {
                 batch.draw(button1.getTexture(), xLinks, button1.getYpix() + 64, 55, 55);
                 batch.draw(button2.getTexture2(), xRechts, button2.getYpix() + 64, 55, 55);

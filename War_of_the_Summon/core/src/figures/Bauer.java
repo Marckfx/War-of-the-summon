@@ -1,11 +1,10 @@
 package figures;
 
-import com.badlogic.gdx.graphics.Texture;
-
+import com.mygdx.game.Textures;
 
 
 public class Bauer extends Figures {
     public Bauer(int player, int x, int y,int live) {
-        super("Bauer",player, x, y, 3, live,1,1, 2, new Texture("Bauer1.png"), new Texture("Bauer2.png"), new Texture("Bauer1click.png"), new Texture("Bauer2click.png"),2,false,false);
+        super("Bauer",player, x, y, 3, live,1,1, 2, Textures.bauer1, Textures.bauer2, Textures.bauer1click, Textures.bauer2click,2,false,false);
     }
 }
