@@ -2,6 +2,9 @@ package com.mygdx.game;
 
 import figures.*;
 
+/**
+ * Diese Klasse enthält Methoden zur Auswahl und Erstellung von Spielfiguren.
+ */
 public class Auswahl {
     Prüfungen prufungen = new Prüfungen();
 

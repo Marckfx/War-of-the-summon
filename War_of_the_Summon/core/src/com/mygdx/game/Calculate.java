@@ -2,6 +2,9 @@ package com.mygdx.game;
 
 import figures.Figures;
 
+/**
+ * Diese Klasse enthält Methoden zur Berechnung von Bewegungs- und Angriffsbereichen von Spielfiguren.
+ */
 public class Calculate {
 
     /**Berechnet die Felder auf denen man sich bewegen kann
@@ -84,6 +87,7 @@ public class Calculate {
     }
 
     /**
+     * Berechnet die Felder, auf denen eine Figur angreifen kann, abhängig von ihrer Bewegungs- und Angriffsreichweite.
      *
      * @param figur Gibt die Figur an die zu Prüfen ist
      * @param i Gibt die Position des zu prüfenden Feldes aus der Arraylist an

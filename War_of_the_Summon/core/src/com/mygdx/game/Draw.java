@@ -1,6 +1,7 @@
 package com.mygdx.game;
 
 import com.badlogic.gdx.graphics.g2d.SpriteBatch;
+import com.badlogic.gdx.graphics.glutils.ShapeRenderer;
 import com.badlogic.gdx.graphics.g2d.BitmapFont;
 import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.Input;
@@ -10,6 +11,9 @@ import java.util.ArrayList;
 import button.Button;
 import button.Buildbuttons;
 
+/**
+ * Diese Klasse enthält Methoden zum Zeichnen des Spielfelds, der Figuren und der Benutzeroberfläche.
+ */
 public class Draw {
     private static final int KACHELGROESSE = 64;
     private static final int BRETT_START_Y = 188;
@@ -19,6 +23,18 @@ public class Draw {
         return breite / 4 + breite / 2 / 15;
     }
 
+    /**
+     * Zeichnet die Statistiken der ausgewählten Figur und den aktuellen Spielerzug.
+     *
+     * @param statsfigur Die ausgewählte Figur
+     * @param player1live Leben von Spieler 1
+     * @param player2live Leben von Spieler 2
+     * @param player Aktueller Spieler
+     * @param batch SpriteBatch zum Zeichnen
+     * @param figurstats BitmapFont für die Figurenstatistiken
+     * @param font BitmapFont für den Spielerzug
+     * @param sidefont BitmapFont für die Seitenlinie
+     */
     public void drawstats(Figures statsfigur, int player1live, int player2live, int player, SpriteBatch batch,
             BitmapFont figurstats, BitmapFont font, BitmapFont sidefont) {
 
@@ -48,6 +64,10 @@ public class Draw {
     }
 
     /**
+     * Zeichnet die Seitenlinie mit den Buchstaben und Zahlen zur Orientierung auf dem Spielfeld.
+     *
+     * @param batch SpriteBatch zum Zeichnen
+     * @param font BitmapFont für die Seitenlinie
      */
     public void drawsideline(SpriteBatch batch, BitmapFont font) {
         int brettStartX = brettStartX();
@@ -113,12 +133,21 @@ public class Draw {
     }
 
     /**
-     * Zeichnet die buttons für die Bauphase
+     * Zeichnet die Buttons für die Bauphase und überprüft, ob einer davon angeklickt wurde.
+     *
+     * @param buildbuttons Die Bau-Buttons
+     * @param clickx X-Koordinate des Mausklicks
+     * @param clicky Y-Koordinate des Mausklicks
+     * @param batch SpriteBatch zum Zeichnen
+     * @param statsfigur Die ausgewählte Figur
+     * @param playerturn Aktueller Spieler
+     * @param maxlive Maximales Leben der Figuren
+     * @return Index des angeklickten Buttons oder -1, wenn keiner angeklickt wurde
      */
     public int drawbutton(Buildbuttons buildbuttons, int clickx, int clicky, SpriteBatch batch, Figures statsfigur,
             int playerturn, Maxlive maxlive) {
-        int xLinks = brettStartX() - 2 * KACHELGROESSE;
-        int xRechts = brettStartX() + 14 * KACHELGROESSE;
+        int xLinks = brettStartX() - (int)(2.5f * KACHELGROESSE);
+        int xRechts = brettStartX() + (int)(14.5f * KACHELGROESSE);
         int buildfigure = -1;
         for (int j = 0; j < buildbuttons.getButton1().size(); j++) {
             Button button1 = buildbuttons.getButton1().get(j);
@@ -149,6 +178,14 @@ public class Draw {
         return buildfigure;
     }
 
+    /**
+     * Bestimmt, auf welcher Seite der Bau-Buttons geklickt wurde.
+     * @param clickx Die x-Koordinate des Mausklicks.
+     * @param clicky Die y-Koordinate des Mausklicks.
+     * @param buildbuttons Die Bau-Buttons.
+     * @return 1 für die linke Seite, 2 für die rechte Seite, 0 wenn kein Button getroffen wurde.
+     * 
+     */
     public int buttonSide(int clickx, int clicky, Buildbuttons buildbuttons) {
         int xLinks = brettStartX() - 2 * KACHELGROESSE;
         int xRechts = brettStartX() + 14 * KACHELGROESSE;
@@ -173,10 +210,13 @@ public class Draw {
     }
 
     /**
-     * Zeichnet das Feld
+     * Zeichnet das Spielfeld.
      *
-     * @param fields Gibt das Feld an das geprüft wir
-     * @param i      Gibt die zahl an wo das feld im array liegt
+     * @param fields Das Feld, das gezeichnet wird
+     * @param i Index des Feldes im Array
+     * @param build Gibt an, ob sich das Spiel im Bau-Modus befindet
+     * @param playerturn Aktueller Spieler
+     * @param batch SpriteBatch zum Zeichnen
      */
     public void drawfield(Fieldparts fields, int i, boolean build, int playerturn, SpriteBatch batch) {
         int X = ((fields.Xpix / 82 * 64) + (Gdx.graphics.getWidth() / 4) + (Gdx.graphics.getWidth() / 2 / 15));
@@ -219,6 +259,10 @@ public class Draw {
      *
      * @param fields Gibt das Feld die geprüft wir an
      * @param figur  Gibt die Figur die geprüft wir an
+     * @param clickx X-Koordinate des Mausklicks
+     * @param clicky Y-Koordinate des Mausklicks
+     * @param build Gibt an, ob sich das Spiel im Bau-Modus befindet
+     * @param batch SpriteBatch zum Zeichnen
      */
     public void drawfigures(Fieldparts fields, Figures figur, int clickx, int clicky, boolean build,
             SpriteBatch batch) {
@@ -239,8 +283,24 @@ public class Draw {
         }
     }
 
-    /*
-     * Zeichnet das Spiel
+    /**
+     * Zeichnet das Spiel.
+     *
+     * @param main Hauptklasse des Spiels
+     * @param batch SpriteBatch zum Zeichnen
+     * @param field Spielfeld
+     * @param figures Liste der Figuren
+     * @param leftClickX X-Koordinate des linken Mausklicks
+     * @param leftClickY Y-Koordinate des linken Mausklicks
+     * @param rightClickX X-Koordinate des rechten Mausklicks
+     * @param rightClickY Y-Koordinate des rechten Mausklicks
+     * @param inSetupPhase Gibt an, ob sich das Spiel in der Aufbauphase befindet
+     * @param activePlayerId ID des aktiven Spielers
+     * @param attackTargetIndices Indizes der Angriffsziele
+     * @param moveTargetIndices Indizes der Bewegungsziele
+     * @param displayedStatsFigure Figur, deren Statistiken angezeigt werden
+     * @param buildbuttons Bau-Buttons
+     * @param selectedBuildButtonIndex Index des ausgewählten Bau-Buttons
      */
     public void drawgame(main main, SpriteBatch batch, Field field, ArrayList<Figures> figures, int leftClickX,
             int leftClickY, int rightClickX, int rightClickY, boolean inSetupPhase,
@@ -258,6 +318,21 @@ public class Draw {
             main.movefigur(tile, tileIndex);
             main.attackfigure(tile, tileIndex);
         }
+    }
+
+    /**
+     * Zeichnet den Hintergrund des Spiels.
+     * @param batch SpriteBatch zum Zeichnen
+     * @param shapeRenderer ShapeRenderer zum Zeichnen der Formen
+     */
+    public void drawBackground(SpriteBatch batch, ShapeRenderer shapeRenderer) {
+        shapeRenderer.setProjectionMatrix(batch.getProjectionMatrix());
+        shapeRenderer.begin(ShapeRenderer.ShapeType.Filled);
+        shapeRenderer.setColor(0.5f, 0.5f, 0.5f, 1f);
+        shapeRenderer.rect(0, 0, Gdx.graphics.getWidth()/4, Gdx.graphics.getHeight()); // x, y, Breite, Höhe
+        shapeRenderer.rect(Gdx.graphics.getWidth()/4, 0, Gdx.graphics.getWidth()/2, Gdx.graphics.getHeight()/9); // x, y, Breite, Höhe
+        shapeRenderer.rect(Gdx.graphics.getWidth()*3/4, 0, Gdx.graphics.getWidth()/4, Gdx.graphics.getHeight()); // x, y, Breite, Höhe
+        shapeRenderer.end();
     }
 
 }

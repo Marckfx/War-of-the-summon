@@ -2,6 +2,9 @@ package com.mygdx.game;
 
 import com.badlogic.gdx.graphics.Texture;
 
+/**
+ * Diese Klasse enthält alle Texturen, die im Spiel verwendet werden.
+ */
 public class Textures {
     public final static Texture empty = new Texture("Feldleer.png");
     public final static Texture move = new Texture("Feldanbewegen.png");

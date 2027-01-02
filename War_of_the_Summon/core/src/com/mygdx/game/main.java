@@ -7,73 +7,59 @@ import com.badlogic.gdx.Input;
 import com.badlogic.gdx.graphics.Texture;
 import com.badlogic.gdx.graphics.g2d.BitmapFont;
 import com.badlogic.gdx.graphics.g2d.SpriteBatch;
+import com.badlogic.gdx.graphics.glutils.ShapeRenderer;
 import java.util.ArrayList;
 
 import figures.*;
 
+/**
+ * Hauptklasse des Spiels, die das Spielfeld, die Figuren und die Spielmechanik verwaltet.
+ */
 public class main extends ApplicationAdapter {
 
-    // Zeichenressourcen und Bausteine für Brett, Eingabe und Regeln.
+   // Zeichnen und Ressourcen
     SpriteBatch batch;
+    ShapeRenderer shapeRenderer;
+    Texture loading;
+    BitmapFont statsFont;
+    BitmapFont fontplayerturn;
+    BitmapFont fontside;
+
+    // Spielfeld, Eingabe und Regeln
     Maxlive maxlive = new Maxlive();
     Field field = new Field();
     Click click = new Click();
     Auswahl auswahl = new Auswahl();
     Buildbuttons buildbuttons = new Buildbuttons();
     Calculate calculate = new Calculate();
-    // Klickkoordinaten auf dem Brett. -1 bedeutet: kein Klick gespeichert.
+    private Prüfungen prufungen = new Prüfungen();
+    private final Draw draw = new Draw();
 
-    // Spieler, der aktuell am Zug ist. Die beiden nächsten Felder zählen die
-    // Festungs-Lebenspunkte.
+    // Spielstart, Aufstellphase und Zugwechsel
+    private boolean gameStarted = false;
+    private boolean inSetupPhase = true;
+    private int setupTurnsCompleted = 0;
     private int activePlayerId = 1;
+    private int player = 0; // Übernimmt im lokalen Modus den aktiven Spieler.
+    private boolean endTurnRequested = false;
+
+    // Figuren, Auswahl und Zielfelder
+    private ArrayList<Figures> figures = new ArrayList<>();
+    private Figures pendingPlacement; // Erst nach der Feldauswertung hinzufügen.
+    private Figures selectedBoardFigure = null;
+    private Figures displayedStatsFigure = null; // Darf von der Brettauswahl abweichen.
+    private int selectedBuildButtonIndex = -1; // -1: kein Bau-Button gewählt.
+    private int[] moveTargetIndices = null;   // null: keine Zielliste.
+    private int[] attackTargetIndices = null;
+
+    // Festungen, Sieg und Countdown
     private int player1CastleHealth = 45;
     private int player2CastleHealth = 45;
-    // Index des gewählten Bau-Buttons. -1 bedeutet: kein Button gewählt.
-    private int selectedBuildButtonIndex = -1;
-    // Anzahl abgeschlossener Züge in der anfänglichen Aufstellphase.
-    private int setupTurnsCompleted = 0;
-    // Im lokalen Modus übernimmt dieser Wert den aktiven Spieler.
-    private int player = 0;
-    // Nur während der anfänglichen Aufstellung; die Bauzonen sind davon unabhängig.
-    private boolean inSetupPhase = true;
-    // Ein erfolgreicher Bauzug fordert den nächsten Spielerwechsel an.
-    private boolean endTurnRequested = false;
-    // Siegerstatus für Anzeige und Countdown.
     private boolean player1Won = false;
     private boolean player2Won = false;
-    private boolean gameStarted = false;
-    // Merker aus der früheren Ergebnisübertragung.
-    private boolean sendpoints = false;
-    // Indizes in der Feldliste. null bedeutet, dass dafür keine Zielliste vorliegt.
-    private int[] moveTargetIndices = null;
-    private int[] attackTargetIndices = null;
-    // Bereits erzeugt; erst nach der Auswertung aller Felder zur Figurenliste
-    // hinzufügen.
-    private Figures pendingPlacement;
-    // Ausgewählte Brettfigur für Bewegung und Angriff.
-    private Figures selectedBoardFigure = null;
-    // Figur für die Werteanzeige; darf von der Brettauswahl abweichen.
-    private Figures displayedStatsFigure = null;
-    // Figuren auf dem Brett, einschließlich der Festungsteile.
-    private ArrayList<Figures> figures = new ArrayList<>();
-    // Verbindung und Nachrichten aus dem früheren Netzwerkmodus.
-    // Prüfer für Bauzonen und belegte Felder.
-    private Prüfungen prufungen = new Prüfungen();
-    // Zeichenwerkzeuge für Brett, Figuren und Buttons.
-    private final Draw draw = new Draw();
-    // Lade-Textur für den Startbildschirm.
-    Texture loading;
-    // Verbleibende Render-Durchläufe bis zum Schließen nach einem Sieg.
     int framesUntilClose = 1800;
-    // Felder des alten Login-Ablaufs; lokales Spiel überspringt ihn.
-    int ID;
-    boolean textshown = false;
-    Keyboard keyboard = new Keyboard();
-    String key = "marck1826158128561825621785618";
-    // Schrift für Werteanzeige und Statusmeldungen.
-    BitmapFont statsFont;
-    BitmapFont fontplayerturn;
-    BitmapFont fontside;
+
+
 
     /**
      * Initialisiert das Spielbrett, die Buttons und die Festungsteile.
@@ -81,6 +67,7 @@ public class main extends ApplicationAdapter {
     @Override
     public void create() {
         // connection();
+        shapeRenderer = new ShapeRenderer();
         fontplayerturn = new BitmapFont();
         fontplayerturn.getData().setScale(1.5f);
         fontside= new BitmapFont();
@@ -110,8 +97,10 @@ public class main extends ApplicationAdapter {
     @Override
     public void render() {
         com.badlogic.gdx.utils.ScreenUtils.clear(0, 0, 0, 1);
+        draw.drawBackground(batch, shapeRenderer);
         batch.begin();
         gameStarted = true;
+
         if (gameStarted && !player1Won && !player2Won) {
             playerturn();
             draw.drawgame(this, batch, field, figures, click.getLeftClickX(), click.getLeftClickY(),
@@ -151,6 +140,8 @@ public class main extends ApplicationAdapter {
         batch.end();
     }
 
+    
+
     /**
      * Entfernt pro Aufruf höchstens eine besiegte Einheit. Festungsteile bleiben
      * für die Siegprüfung erhalten.
@@ -171,6 +162,9 @@ public class main extends ApplicationAdapter {
     /**
      * Verarbeitet eine Brettauswahl, einen Bauversuch oder das Aufheben der
      * aktuellen Auswahl.
+     * @param tile Das angeklickte Feld
+     * @param tileIndex Index des angeklickten Felds
+     * @param candidate Die ausgewählte Figur, die platziert oder bewegt werden soll.
      */
     public void clickfigures(Fieldparts tile, int tileIndex, Figures candidate) {
         boolean shouldResetSelection = true;
@@ -229,6 +223,9 @@ public class main extends ApplicationAdapter {
     /**
      * Bewegt die ausgewählte eigene Figur auf das angeklickte Feld, wenn es
      * erreichbar und frei ist.
+     *
+     * @param tile Das angeklickte Zielfeld
+     * @param tileIndex Index des angeklickten Zielfelds
      */
     public void movefigur(Fieldparts tile, int tileIndex) {
         boolean destinationUnoccupied = true;
@@ -256,6 +253,9 @@ public class main extends ApplicationAdapter {
      * Führt einen gültigen Angriff aus. Normale Gegner werden ein Feld Richtung
      * eigener Festung geschoben. Bei Festungsteilen rückt stattdessen der Angreifer
      * vor.
+     *
+     * @param tile Das angeklickte Zielfeld
+     * @param tileIndex Index des angeklickten Zielfelds
      */
     public void attackfigure(Fieldparts tile, int tileIndex) {
         boolean targetFound = false;
@@ -403,17 +403,11 @@ public class main extends ApplicationAdapter {
             if (player2Won) {
                 winTexture = new Texture("Player2win.png");
                 batch.draw(winTexture, 550, 400);
-                if (!sendpoints && player == 2) {
-
-                    sendpoints = true;
-                }
+             
             } else if (player1Won) {
-                winTexture = new Texture("Player2win.png");
+                winTexture = new Texture("Player1win.png");
                 batch.draw(winTexture, 550, 400);
-                if (!sendpoints && player == 1) {
-
-                    sendpoints = true;
-                }
+               
             }
         }
     }

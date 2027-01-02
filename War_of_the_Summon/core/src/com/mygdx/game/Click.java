@@ -3,6 +3,9 @@ package com.mygdx.game;
 import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.Input;
 
+/**
+ * Diese Klasse enthält Methoden zur Verarbeitung von Mausklicks.
+ */
 public class Click {
         public int leftClickX = -1;
         public int leftClickY = -1;
@@ -69,40 +72,71 @@ public class Click {
                         return false;
                 }
         }
-
+        /**
+         * Gibt die X-Koordinate des rechten Mausklicks zurück
+         *
+         * @return X-Koordinate des rechten Mausklicks
+         */
         public int getRightClickX() {
                 return rightClickX;
         }
 
+        /**
+         * Gibt die Y-Koordinate des rechten Mausklicks zurück
+         *
+         * @return Y-Koordinate des rechten Mausklicks
+         */
         public int getRightClickY() {
                 return rightClickY;
         }
 
+        /**
+         * Erfasst die Koordinaten des rechten Mausklicks
+         */
         public void captureRightClick() {
        
                 rightClickY = clicksx();
                 rightClickX = clicksy();
         }
 
+        /**
+         * Setzt die Koordinaten des rechten Mausklicks zurück
+         */
         public void cleanRightClick() {
                 rightClickY = -1;
                 rightClickX = -1;
         }
 
+        /**
+         * Verarbeitet einen rechten Mausklick
+         */
         public void rightClick() {
                 if (wasrightClick()) {
                         captureRightClick();
                 }
         }
 
+        /**
+         * Gibt die X-Koordinate des linken Mausklicks zurück
+         *
+         * @return X-Koordinate des linken Mausklicks
+         */
         public int getLeftClickX() {
                 return leftClickX;
         }
 
+        /**
+         * Gibt die Y-Koordinate des linken Mausklicks zurück
+         *
+         * @return Y-Koordinate des linken Mausklicks
+         */
         public int getLeftClickY() {
                 return leftClickY;
         }
 
+        /**
+         * Erfasst die Koordinaten des linken Mausklicks
+         */
         public void captureLeftClick() {
                 leftClickY = clicksx();
                 leftClickX = clicksy();
@@ -110,9 +144,11 @@ public class Click {
                 int hoehe = Gdx.graphics.getHeight();
                 buttonMausX = (int) (Gdx.input.getX() * (1920f / breite));
                 buttonMausY = (int) ((hoehe - 1 - Gdx.input.getY()) * (1080f / hoehe));
-                System.out.println("Button X: " + buttonMausX + ", Y: " + buttonMausY);
         }
 
+        /**
+         * Setzt die Koordinaten des linken Mausklicks zurück
+         */
         public void cleanLeftClick() {
                 leftClickY = -1;
                 leftClickX = -1;
@@ -120,16 +156,29 @@ public class Click {
                 buttonMausY = -1;
         }
 
+        /**
+         * Verarbeitet einen linken Mausklick
+         */
         public void leftClick() {
                 if (wasleftClick()) {
                         captureLeftClick();
                 }
         }
 
+        /**
+         * Gibt die X-Koordinate der Mausposition relativ zu den Buttons zurück
+         *
+         * @return X-Koordinate der Mausposition relativ zu den Buttons
+         */
         public int getButtonMausX() {
                 return buttonMausX;
         }
 
+        /**
+         * Gibt die Y-Koordinate der Mausposition relativ zu den Buttons zurück
+         *
+         * @return Y-Koordinate der Mausposition relativ zu den Buttons
+         */
         public int getButtonMausY() {
                 return buttonMausY;
         }

@@ -3,13 +3,26 @@ package com.mygdx.game;
 import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.Input;
 
+/**
+ * Diese Klasse enthält Methoden zur Verarbeitung von Tastatureingaben.
+ */
 public class Keyboard {
-    String x = "";
+    String x = "";// Aktuelle Eingabe als String
 
+    /**
+     * Setzt die aktuelle Eingabe auf den angegebenen Wert
+     *
+     * @param x Neue Eingabe als String
+     */
     public void setX(String x) {
         this.x = x;
     }
 
+    /**
+     * Setzt die aktuelle Eingabe auf den angegebenen Wert
+     *
+     * @param x Neue Eingabe als String
+     */
     public String buttonpress() {
         if (Gdx.input.isKeyJustPressed(Input.Keys.BACKSPACE) && x.length() > 0) {
             x = x.substring(0, x.length() - 1);
@@ -19,6 +32,11 @@ public class Keyboard {
         return x;
     }
 
+    /**
+     * Gibt die aktuelle Eingabe zurück
+     *
+     * @return Aktuelle Eingabe als String
+     */
     public String alfabet() {
         if (Gdx.input.isKeyJustPressed(Input.Keys.A) && (Gdx.input.isKeyPressed(Input.Keys.SHIFT_LEFT) || Gdx.input.isKeyPressed(Input.Keys.SHIFT_RIGHT))) {
             return "A";
